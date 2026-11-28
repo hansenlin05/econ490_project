@@ -83,6 +83,8 @@ label variable w_ln_leave_spending "Log of public leave spending (% of GDP)"
 quietly xtpcse w_ln_gender_gap w_ln_childcare_spending w_ln_father_leaveweeks w_ln_mother_leaveweeks w_lag_lngdp ///
     w_ln_leave_spending i.year i.country_id c.year_centered#i.country_id, het corr(ar1)
 estimates store childcare_winsor
+* write the winsorized model fit into the log
+display e(r2)
 testparm w_ln_childcare_spending
 * keep the observed spending as the preferred spec, winsorizing changes little
 

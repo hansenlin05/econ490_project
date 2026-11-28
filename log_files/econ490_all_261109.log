@@ -3,7 +3,7 @@
        log:  C:\Users\Hansen\UBC\ECON 490 003 2026W1 Seminar in Applied Economi
 > cs - 2_Team\econ490_project\log_files/econ490_all_261109.log
   log type:  text
- opened on:  27 Nov 2026, 22:39:50
+ opened on:  28 Nov 2026, 15:24:08
 
 . 
 . /* run the numbered files in order, no per-file logs inside them */
@@ -1303,6 +1303,10 @@ Number of observations                                                          
 >  corr(ar1)
 
 . estimates store childcare_winsor
+
+. * write the winsorized model fit into the log
+. display e(r2)
+.96129565
 
 . testparm w_ln_childcare_spending
 
