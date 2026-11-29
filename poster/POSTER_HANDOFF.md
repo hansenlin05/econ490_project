@@ -24,9 +24,8 @@ before changing anything.
 - Header bars and title band: dark teal `#185A58` (solid fill, white Arial text).
 - Mid-teal accent `#338078` (small panels/labels), Q1–Q4 labels `#147D87`.
 - Body text: dark navy `#17364B` on white panels.
-- Exactly one accent element: the headline number "≈ 3% smaller gap" in orange
-  `#B85414`, 60 pt. Everything else stays in the teal/navy family. A previous
-  one-off yellow highlight on a sub-heading was removed for this reason.
+- Exactly one accent element: the headline number "≈ 0.8 pp smaller gap" in
+  orange `#B85414`, 60 pt. Everything else stays in the teal/navy family.
 - Total palette is four colors + white; keep it that way.
 
 ### 2.2 Font-size tiers (integer pt only)
@@ -39,14 +38,14 @@ before changing anything.
 | Sub-labels | 25–26 | Panel kickers, figure titles, table section labels |
 | Body and tables | 24 | All body text, both results tables, stat rows |
 | Auxiliary | 22 | Variable-definition legend, policy timeline |
-| Captions | 20 | Figure source caption |
+| Captions | 20 | Figure source caption; build-up table column headers at 18 |
 
 Rules: never use fractional pt sizes; never put body or table text below
-24 pt; auxiliary text (legends, timelines) at 22 pt and captions at 20 pt are
-the accepted minimums. Before enlarging any text, estimate the rendered height
-as roughly 1.35–1.4 × the font size per line (including cell padding) and
-check it fits the panel, because LibreOffice renders taller than PowerPoint's
-declared row heights.
+24 pt; auxiliary text (legends, timelines) at 22 pt, captions at 20 pt, and
+the seven-column build-up table headers at 18 pt are the accepted minimums.
+Before enlarging any text, estimate the rendered height as roughly 1.35–1.4 ×
+the font size per line (including cell padding) and check it fits the panel,
+because LibreOffice renders taller than PowerPoint's declared row heights.
 
 ### 2.3 Layout skeleton
 
@@ -57,10 +56,10 @@ Three columns on a 48 x 36 in canvas (inches, approximate):
   Why childcare can narrow the gap (theory, policy timeline, hypothesis),
   Data and measurement, Country coverage and sample selection, Adjusted
   spending scatter.
-- Middle column x ≈ 13.75–33.9: Panel model and variable transformations
-  (formula + legend), Childcare estimates as controls enter (table + buildup
-  chart), Country-specific employment trends (two panels), Results with and
-  without national trends (two tables).
+- Middle column x ≈ 13.75–33.9: Panel model and variables (formula + legend),
+  Childcare estimates as controls enter (seven-column table + buildup chart),
+  Country-specific employment trends (two panels), Results with and without
+  national trends (two tables).
 - Right column x ≈ 34.15–47.4: Principal finding recap, Interpretation of the
   main estimate (orange headline), Model diagnostics table, What the
   robustness checks tell us (mechanism table + robustness table), Policy
@@ -76,47 +75,64 @@ Three columns on a 48 x 36 in canvas (inches, approximate):
   "parental"); wording matches the paper title.
 - Authors line: "Zewen Jin · Hanzheng Lin · Sultana Razia | Team 2, ECON 490 |
   Vancouver School of Economics, UBC".
-- Headline estimate: β = −0.472 (SE 0.135), p < 0.001 (precise p = 0.0005);
-  headline translation "≈ 3% smaller gap" for 0.5%→0.6% of GDP.
-- Mechanism table: mothers +0.113 (0.073), p = 0.123; fathers −0.033 (0.028),
-  p = 0.245; father–mother gap −0.472 (0.135), p < 0.001.
-- Robustness table: data through 2019 (N=307) −0.441**; drop any one country
-  −0.550 to −0.372*; winsorized 1st/99th −0.479**; EU-target countries
-  (N=309) −0.447**; other OECD members (N=38) −0.198; with next-year spending
-  (N=330) −0.425**. Stars: ** p<0.01, * p<0.05.
+- Headline estimate (levels specification): β = −7.925 (SE 2.709), p = 0.003;
+  headline translation "≈ 0.8 pp smaller gap" for a 0.1 pp-of-GDP spending
+  increase (0.5%→0.6% of GDP), applied linearly.
+- Build-up table (seven columns): −7.899** (2.820) childcare only; −9.072**
+  (2.842) + father leave; −9.118** (2.782) + mother leave; −7.869** (2.876)
+  + GDP; −7.925** (2.709) + leave spending; −8.026** (2.753) winsorized.
+- Mechanism table: mothers +5.314 (2.622), p = 0.043; fathers −1.877 (1.717),
+  p = 0.274; father–mother gap −7.925 (2.709), p = 0.003.
+- Robustness table: pre-2020 only (N=307) −8.119**; drop any one country
+  −9.38 to −6.40, all **; winsorized 1st/99th −8.026**; EU-target countries
+  (N=309) −7.650**; other OECD members (N=38) −1.702; with next-year spending
+  (N=330) −7.485** and next-year spending itself −2.078 n.s. (p = 0.41).
+  Stars: ** p<0.01, * p<0.05.
+- Main results table (with/without trends): −7.925** (2.709) main spec.;
+  +1.032 (2.800) no country trend; −8.026** (2.782) winsorized; all N = 347;
+  R² 0.951 / 0.911 / 0.951.
 - Sample framing: 23 OECD countries in the estimation sample (N = 347
   country-years, 2001–2023); 12 excluded without matching parental employment
   records; 3 without matched leave spending (Costa Rica, Mexico, United
   States).
-- Model formula (Unicode subscripts, mother/father leave weeks divided by 10):
-  ln(Gapᵢ,ₜ) = β₀ + β₁ ln(1 + Childcareᵢ,ₜ₋₁) + β₂ ln(1 + FatherWeeksᵢ,ₜ₋₁/10)
-  + β₃ ln(1 + MotherWeeksᵢ,ₜ₋₁/10) + β₄ ln(GDPpcᵢ,ₜ₋₁) + β₅ ln(LeaveSpendᵢ,ₜ)
-  + αᵢ + λₜ + δᵢ(t − 2010) + εᵢ,ₜ. Estimator: Prais–Winsten (xtpcse het
-  corr(ar1)), country and year fixed effects, country-specific linear trends
-  with 2010 as reference year.
+- Model formula (Unicode subscripts, all variables in levels):
+  Gapᵢ,ₜ = β₀ + β₁ Spendᵢ,ₜ₋₁ + β₂ FatherWeeksᵢ,ₜ₋₁ + β₃ MotherWeeksᵢ,ₜ₋₁
+  + β₄ GDPpcᵢ,ₜ₋₁ + β₅ LeaveSpendᵢ,ₜ + αᵢ + λₜ + δᵢ(t − 2010) + εᵢ,ₜ, where
+  Spend is public ECEC spending in % of GDP, leave weeks are in weeks, and
+  GDPpc is in thousands of 2015 US dollars. Estimator: Prais–Winsten (xtpcse
+  het corr(ar1)), country and year fixed effects, country-specific linear
+  trends with 2010 as reference year.
 - QR code: points to the Google Drive copy of the reference list
   (https://drive.google.com/file/d/1On3paI5UJayycj6gCgeUHNSO8PpcRDI1/view).
   To update the reference list, overwrite that Drive file in place — deleting
   and re-uploading breaks the link and the QR.
-- Diagnostics: country effects F(22,276)=56.83 p<0.001; year effects joint
-  p=0.134; heteroskedasticity χ²(23)=4213.28 p<0.001; serial correlation
-  p=0.0006.
+- Diagnostics: country effects F(22,276)=111.65 p<0.001; year effects
+  F(22,276)=1.64 p=0.038 (significant, retained); heteroskedasticity
+  χ²(23)=6741.11 p<0.001 → PCSE; serial correlation F(1,21)=7.42 p=0.013 →
+  AR(1); country-specific trends jointly F(21,276)=6.79 p<0.001; without
+  trends the childcare coefficient is +1.032 (2.800), n.s.
 
 ## 4. Where every number and figure comes from
 
-- All statistics come from the Stata chain (`do_files/0_master_261109.do`
-  calling `1_build_data` … `6_additional_checks`); the authoritative log is
-  `log_files/econ490_all_261109.log`. The precise p-values in the mechanism
-  table come from `testparm` blocks appended to
-  `do_files/6_additional_checks_261125.do` (χ²(1): 12.17 / 2.38 / 1.35 →
-  0.0005 / 0.1233 / 0.2446). Rerun the chain and check the log before
-  quoting any new number.
-- The five poster figures are all generated by
-  `do_files/poster/childcare_poster_figures_261125.do`:
+- All statistics come from the levels chain
+  (`do_files/levels/0_master_levels_261129.do` running `1_build_levels` …
+  `5_figures_levels`); the authoritative log is
+  `log_files/econ490_levels_261129.log`. The p-values in the mechanism and
+  robustness tables come from the `testparm` blocks in
+  `do_files/levels/4_checks_levels_261129.do`. Rerun the chain and check the
+  log before quoting any new number.
+- Two specification-dependent figures are generated by
+  `do_files/levels/5_figures_levels_261129.do` into `poster/levels_261129/`:
+  - `stata_adjusted_scatter_levels_261129.png` → left column bottom
+  - `stata_buildup_graph_levels_261129.png` → middle column, controls-enter panel
+- Three specification-independent figures are generated by
+  `do_files/poster/childcare_poster_figures_261125.do` (which no longer draws
+  the old log-specification scatter and build-up graph):
   - `stata_sample_coverage.png` → left column, sample selection
-  - `stata_adjusted_scatter.png` → left column bottom
-  - `stata_buildup_graph.png` → middle column, controls-enter panel
   - `stata_country_paths.png` and `stata_country_slopes.png` → middle column
+- All five figures render axis labels, legends and titles at an effective
+  printed size of roughly 18 pt or larger at poster scale (enlarged via
+  `scale()` and `labsize()` in the do-files).
 - The paper chain also emits `figures/scatter_gap_childcare_261109.png`
   (raw bivariate scatter) and `figures/scatter_adjusted_261125.png`. The raw
   scatter was deliberately not added to the poster: the adjusted scatter
@@ -128,7 +144,10 @@ Three columns on a 48 x 36 in canvas (inches, approximate):
 - Baker, Gruber & Milligan (2008) as a citation: wrong source; the childcare–
   maternal-employment reference is Borowsky et al. (2022), NBER WP 30140.
 - A coefficient of −0.075: no source anywhere in the logs; the headline is
-  −0.472.
+  −7.925.
+- The earlier log-specification numbers (headline −0.472, "≈ 3% smaller gap",
+  year-effects p = 0.134, χ²(23) = 4213.28): superseded by the levels chain;
+  do not mix the two specifications on the poster.
 - A constructed "theoretical formula" for the gap: no literature source
   (checked across the full reference list; Borowsky's production function is
   a childcare-inputs function, not a gap equation). The estimating equation
@@ -156,9 +175,9 @@ Three columns on a 48 x 36 in canvas (inches, approximate):
 3. Re-render the PDF: delete the old PDF first, then convert with LibreOffice
    headless (it does not reliably overwrite an existing PDF), then render the
    PNG at 200 dpi.
-4. Verify invariants: title/author line unchanged, headline −0.472 and
-   "≈ 3% smaller gap" present, table values match Section 3, five figures +
-   QR present with unchanged image bytes, no banned strings from Section 5.
+4. Verify invariants: title/author line unchanged, headline −7.925 and
+   "≈ 0.8 pp smaller gap" present, table values match Section 3, five figures
+   + QR present, no banned strings from Section 5.
 5. Sync: copy the pptx/pdf/png trio to both the OneDrive share
    (`econ490_project/poster/`) and this repository, then commit. Compare
    content (shape-by-shape) when checksums disagree across OneDrive; OneDrive
