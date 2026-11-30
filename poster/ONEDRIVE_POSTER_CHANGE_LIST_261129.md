@@ -322,3 +322,12 @@ Neal `childcare_poster_261125_large_labels.pptx`（Downloads）+ 用户指出当
 - QR+引文组水平居中（+0.08″）；Fluchtmann 引文显式 navy
 - 全文剩余纯黑 span 清零；审计 issues=0
 - 交付 md5：pptx 00414bfb / pdf 199fc18e / png eca5c40b 三端一致
+
+---
+
+## Round 2026-11-30 (08:11–08:25): 研究问题层级（A/B 对比择优）
+
+- 问题："Main question" 与问题句同为 teal 无法区分层级
+- 做 A（居中）/B（左对齐）两变体渲染对比，均采用「Main question 标签 teal 加粗 24pt + 问题句 navy 加粗 26pt」层级
+- 择 B 左对齐：全海报 8 处小标题（Hypothesis/Policy context/Mechanism: 等）均左对齐，无居中先例；层级已由颜色+字号+字重三通道表达，居中反而破坏对齐系统
+- 审计 issues=0，L1 底距 0.35″
