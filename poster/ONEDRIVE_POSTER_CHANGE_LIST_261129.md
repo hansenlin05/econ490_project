@@ -310,3 +310,15 @@ Neal `childcare_poster_261125_large_labels.pptx`（Downloads）+ 用户指出当
 ### 审计
 - 零信任审计 issues=0；六图 AR 偏差 0.0%；禁用串/分号/小字号零
 - pptx da88dcec / pdf e44da9a2 / png 0acc9fa5，工作区 = OneDrive = github_sync 三端一致
+
+---
+
+## Round 2026-11-30 (08:00–08:30): 三轮细修（渲染级颜色审计 + 研究问题强调）
+
+- 新增审计手段：PyMuPDF 逐 span 读取渲染后真实填充色（run 属性继承链下"属性 none"不等于渲染黑色，渲染级才是 ground truth）。据此坐实：Policy context 年表 4 span 渲染纯黑；Rect 3/33/35/37/38/199 渲染 162F37 近黑
+- Research question 格："Main question" teal 加粗独立成行，研究问题句 teal 加粗独立两行（克隆段落时误带标签 run，已除）；follow-up bullets 转 navy
+- Results 表头 "No country trend"/"After winsorization" 白字加粗（钢蓝底上 navy 不可读）
+- Trends 格底留白 1.19→0.80″：下方三条 bullet 24→26pt + 段间 8pt
+- QR+引文组水平居中（+0.08″）；Fluchtmann 引文显式 navy
+- 全文剩余纯黑 span 清零；审计 issues=0
+- 交付 md5：pptx 00414bfb / pdf 199fc18e / png eca5c40b 三端一致
