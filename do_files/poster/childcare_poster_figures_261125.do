@@ -36,8 +36,9 @@ twoway (line employment_gap year if iso=="FRA" & inrange(year,2001,2021), sort l
     (lfit employment_gap year if iso=="BEL" & inrange(year,2001,2021), lcolor("174 92 51") lpattern(dash)), ///
     legend(order(1 "France" 3 "Austria" 5 "Belgium") rows(1) size(small) position(6) ring(1)) ///
     xtitle("Year") ytitle("Gap (pp)") xlabel(2001(2)2021, angle(45) labsize(medium)) ///
-    xsize(8) ysize(5) scale(2) graphregion(color(white))
-graph export "${poster_figdir}/stata_country_paths.png", as(png) replace width(2000)
+    ylabel(15(5)35, labsize(medium) format(%3.0f)) ///
+    xsize(8) ysize(5) scale(2.0) graphregion(color(white))
+graph export "${poster_figdir}/stata_country_paths.png", as(png) replace width(2700)
 
 /* Country slopes: raw annual trends, one fit per country, split across two panels */
 ********************* * Country Slopes ***********************
@@ -87,6 +88,6 @@ replace country_count = `matched_count' - `estimation_count' if category == 3
 graph hbar (asis) country_count, over(category, relabel(1 "Included" 2 "No ILOSTAT match" 3 "No leave spending") label(labsize(large))) ///
     bar(1, color(teal)) title("Countries", size(large)) graphregion(color(white)) ///
     ylabel(0 10 20, labsize(large)) ///
-    xsize(3.4) ysize(2.2) scale(1.4)
-graph export "${poster_figdir}/stata_sample_coverage.png", as(png) replace width(1800)
+    xsize(3.4) ysize(2.4) scale(2.0)
+graph export "${poster_figdir}/stata_sample_coverage.png", as(png) replace width(2700)
 restore

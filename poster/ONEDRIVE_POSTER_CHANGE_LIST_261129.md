@@ -188,3 +188,99 @@ User requested "择优吸收，但是当前版本有很多排版问题...对当�
 - `childcare_poster_261125.pptx/.pdf/.png` (all three endpoints)
 - `ECON490_海报全文原文_20261129.txt` (refreshed)
 - `ONEDRIVE_POSTER_CHANGE_LIST_261129.md` (this entry)
+
+
+---
+
+## Round 2026-11-29 (深夜): 吸收 Neal final 版结构 + 全量可视化审计修复
+
+### 输入
+Neal `childcare_poster_261125_final.pptx`（md5 cf886cb3，两个微信路径为同一文件）。
+用户指令：不违反作业描述/rubric 的内容顺着他的想法吸收。
+
+### 吸收（Neal 结构，rubric 合规）
+- 右列重构：Main finding 大面板（lead-in 28pt + ≈7.93pp 头条 40pt + 对比句 32pt + 无趋势 +1.032 行 28pt，0.40–6.50）→ 独立 Limitations 面板（6.72–9.90，白字标题栏，两条限制 24pt）→ 其下面板不变
+- Policy 面板：标题改 "Policy implications"（去掉与 Limitations 的重复），正文改纯政策+future work（Neal 文案）
+- Table 58 表头按 buildup 顺序标 "(1)–(6)"（避免 Neal 版断词），行标签 "Coef."；图注搬进 TextBox 205 首条 bullet
+- 修正我方 sample coverage 图纵向拉伸（内嵌 1800×1165 aspect 1.545，原摆放 3.70×2.78=1.330，改 2.395）
+- TextBox 206 追加 slopes 联合检验 F(21, 276) = 6.79, p < 0.001（log 已核）
+
+### 不吸收（rubric/事实理由）
+- 鲁棒性表删至 3 项（winsorized/EU 子集为 Canvas 硬项，保留 7 行）
+- "Auxiliary test p = 0.0127" 模糊表述（我方 F(1, 21) = 7.42, p = 0.013 → AR(1) 更规范）
+
+### 布局修复（渲染实测驱动）
+- L1 碰撞：motivation 3 bullets 压缩、Policy context 压为 3 单行、Hypothesis 不再被压
+- M3：TextBox 207 曾误移入 buildup 面板（与 Table 58 重叠），归位底部面板 y33.45；Table 58 行高 0.62"；TextBox 205 y14.45
+- R4 越界：LibreOffice 按字号自动撑行（≈0.556"/行），声明行高无效 → Table 221/223 降 22pt + 链条重排（220 y18.80 / 221 y19.30 / 222 y21.40 / 223 y22.00），渲染底距 0.41" ✓
+- L2/M2/R2 贴线：TextBox 203 y13.30 / 204 y6.90 / Limitations text y7.70
+- 面板一致性：Rect 29 标题栏 0.94→0.79，Rect 28 面板 6.76→6.61，Rect 54 6.50→6.21
+- 教训：text_frame.text 重写清空全部 run 格式 → 三处面板标题白字丢失，从参考 run 复制 rPr 修复；Table 221 表头首格同法修复
+
+### 审计结果（最终渲染）
+16/16 面板底距 ≥0.40"；无文本块互压（唯一 overlap 为表内拆块误报）；<22pt 仅 Further reading 参考条目 20pt（caption 层级）；散点图注经 do 链核实无误（两轴先缩尾再取残差，"(winsorized)" 标题正确）
+
+### 交付
+- pptx a92c2b4d / pdf 53a0d58e / png e37312e1，工作区与 OneDrive 双端 md5 一致
+- 未推 GitHub（无用户指示，遵守默认只同步 OneDrive）
+
+
+---
+
+## Round 2026-11-30 (00:30–01:30): large_labels 图表吸收 + 配色加粗统一修复
+
+### 输入
+Neal `childcare_poster_261125_large_labels.pptx`（Downloads）+ 用户指出当前版仍有居中/留白/加粗/配色问题。
+
+### 图表升级（改我方 do 链重跑，不用 Neal 的内嵌图）
+- `childcare_poster_figures_261125.do`（工作区 github_sync + OneDrive 两份同步改）：
+  - 国别路径 scale 2→2.4、导出 2700px（scale 2.7 时 ytitle "(pp)" 顶部触边，回退 2.4 后四边干净）
+  - 样本覆盖画布 3.4×2.2→3.4×2.4、scale 1.4→2.0、导出 2700px（纵横比 1.545→1.417，PPT 摆放高度 2.39→2.61 同步改）
+  - 国别斜率 scale 2.2→3.0 试跑后**回退**：scale 只放大文字不改数据坐标行距，22 国名互相重叠成乱码
+  - Stata 整链重跑（log `end of do-file` ×3、零 r() 错误），三图四边暗像素扫描全部 clean
+- 三张 PNG 换入 pptx 内嵌媒体（blip rId → ImagePart._blob 直换）
+
+### 配色/加粗统一（用户指出的四类问题）
+- Table 227（Results with/without trends）表头：无显式填充 → 表样式默认钢蓝色，与全版深绿冲突；从 Table 180 复制 tcPr（ECF3F5 淡青底）+ 深色加粗字
+- Table 223 鲁棒表：6 行检查项 4 行 teal 加粗、2 行普通 → 全部 147D87 加粗
+- Table 180：'Country effects' 唯一 teal 加粗 → 改普通深色，与其余三行诊断项一致
+- Rectangle 3：'Follow-up questions' 普通字 → teal 加粗，与 'Policy context'/'Hypothesis' 等子标题层级一致
+
+### 审计结果（渲染实测）
+16/16 面板底距 ≥0.40″；六图摆放纵横比与内嵌原生全部一致（无拉伸）；分区目检确认 slopes 国名清晰、表头配色统一、检查项加粗一致。
+
+### 交付
+- pptx 1c93f8d9 / pdf 5b0cab11 / png b7d76210，工作区与 OneDrive md5 一致
+- WALKTHROUGH 6D.7 参数段与踩坑段已更新（scale 上限两条新坑）；未推 GitHub（无用户指示）
+
+---
+
+## Round 2026-11-30 (02:30–03:30): Neal final 版 12 项问题全量吸收 + AI 痕迹清零
+
+### 输入
+用户逐项指出 12 个排版/内容问题；`NEAL_ABSORB_VS_REDLINES_261130.md` 第五节执行清单获准执行。
+
+### do 链
+- `childcare_poster_figures_261125.do`：国别路径 scale 2.4→2.0 + 显式 `ylabel(15(5)35, labsize(medium) format(%3.0f))`（2.4 档刻度数字互相贴死、轴题挤刻度；2.0 + 显式 ylabel 后干净，四边暗像素扫描零）；海报 master 整链重跑，`end of do-file` ×2、零 r() 错误；新 PNG 以 blip rId → ImagePart._blob 换入 pptx（摆放几何不动，纵横比 1.600 一致）。
+
+### pptx 内容（20 项脚本化修改，run 级保格式）
+- 头条 TextBox 226：40pt 黑 → 43pt B85414 橙加粗；Rect 173 引导句 teal 加粗（Neal 同款层级）
+- 公式 Rect 48：28pt 左对齐自动折行 → 33pt 147D87 加粗居中手工三行（不断词）
+- 变量图例 TextBox 204：24→22pt、变量名逐 run 加粗、Childcare 定义句换 Neal 完整版（ECEC + % of GDP + zero enters as zero）、β₄/β₅ 两行合并、下移 0.55″ 给公式让位
+- Table 180：删 "(retained)" 与 "→ PCSE SEs"/"→ AR(1) correction"（解释移入下方 bullet，改被动句 "The model uses panel-corrected standard errors with an AR(1) correction"）；TextBox 209 删 "We retain them" 过程口吻
+- Table 223：数值格只放数字（−9.38 to −6.40、−8.026**、−1.702、−7.485**），说明挪入标签格（"Drop any one country (all p < 0.05)" 等），换行错位消除；删 "(next-year n.s.)" 与 "Δ = 0.101"（信息在 Table 227/图注保留）
+- Table 221：表头 "Gender employment gap" → "Outcome"，R3 行名 → "Gender employment gap"（Neal 同款）
+- Table 227：子表头全词 "Main specification"/"After winsorization"
+- TextBox 220 "Mechanism:" 17364B 加粗
+- 内容吸收：202 补 Borowsky 机制句、225 Barcelona 全句（33%/90%）、206 补 "at different rates" 解释句、38 补 "parental"、211 补 pools 句
+- Limitations 第二条换 Neal 整句（future work 从 Policy 移入），em-dash 清零；TextBox 203/205 分号清零（句号/逗号分写）
+- 全部正文 bullet 悬挂缩进按字号恢复（marL = 字号/100 英寸）
+- Further reading 压缩：删四条期刊条目（Rect 200），QR 放大 1.88″→2.40″，留 Fluchtmann 一条 + "Scan for the full reference list."（rubric 无参考文献评分项，完整清单在 QR 后 Google Drive）
+- build-up 图缩放 7.36×2.76″→6.67×2.50″（AR 2.667 不变）、上移，TextBox 205 下移 0.33″，"Winsorized" 45° 标签不再压图注
+
+### 独立渲染审计（零信任，PyMuPDF）
+16 面板底距全部 ≥0.24″（仅 M2 0.24，其余 ≥0.41）；文本块两两重叠零、图文重叠零；<20pt 字号零；禁用串（retained/→/em-dash/We retain/spec./n.s./Δ=0.101）零；分号零；31 项必含数字与短语全命中；六图摆放纵横比偏差 0.0%。重建段落的 "• " 前缀丢失问题在审计中发现并补回。
+
+### 交付
+- pptx 9c87010b / 工作区 = OneDrive md5 一致；pdf/png 同步更新
+- 本轮用户明确指示推 GitHub（含 do 与海报三件套）
