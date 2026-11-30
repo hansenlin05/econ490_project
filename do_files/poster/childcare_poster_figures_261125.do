@@ -35,7 +35,7 @@ twoway (line employment_gap year if iso=="FRA" & inrange(year,2001,2021), sort l
     (line employment_gap year if iso=="BEL" & inrange(year,2001,2021), sort lcolor("174 92 51") lwidth(medthick)) ///
     (lfit employment_gap year if iso=="BEL" & inrange(year,2001,2021), lcolor("174 92 51") lpattern(dash)), ///
     legend(order(1 "France" 3 "Austria" 5 "Belgium") rows(1) size(small) position(6) ring(1)) ///
-    xtitle("Year") ytitle("Employment gap (pp)") xlabel(2001(2)2021, angle(45) labsize(medium)) ///
+    xtitle("Year") ytitle("Gap (pp)") xlabel(2001(2)2021, angle(45) labsize(medium)) ///
     xsize(8) ysize(5) scale(2) graphregion(color(white))
 graph export "${poster_figdir}/stata_country_paths.png", as(png) replace width(2000)
 
