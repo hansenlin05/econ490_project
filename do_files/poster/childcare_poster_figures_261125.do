@@ -64,7 +64,7 @@ forvalues column = 1/2 {
     graph hbar (asis) negative positive if inrange(row,`first',`last'), ///
         over(country, sort(slope) label(labsize(medium))) stack ///
         bar(1, color("20 125 135")) bar(2, color("174 92 51")) legend(off) ///
-        ylabel(-1.6 -.8 0 .4, labsize(medium)) ytitle("") ///
+        ylabel(-1.6 0, format(%3.1f) labsize(medium)) ytitle("") ///
         graphregion(color(white)) name(slopes`column', replace) ///
         xsize(5.5) ysize(5.5) scale(2.2)
 }
