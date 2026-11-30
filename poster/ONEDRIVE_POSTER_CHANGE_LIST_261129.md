@@ -284,3 +284,29 @@ Neal `childcare_poster_261125_large_labels.pptx`（Downloads）+ 用户指出当
 ### 交付
 - pptx 9c87010b / 工作区 = OneDrive md5 一致；pdf/png 同步更新
 - 本轮用户明确指示推 GitHub（含 do 与海报三件套）
+
+---
+
+## Round 2026-11-30 (03:20–03:50): 二轮细修（用户复核提出的 9 类问题）
+
+### Results 格（M4）
+- 删除 "(1)(2)(3)" 编号行（Neal 原版无编号；同步重写图注，不再引用列号，消除 Neal 版"图注引用编号但表无编号"的自相矛盾）
+- "Main specification" 表头格改 teal 底 147D87 + 白字加粗；Childcare β 系数行全部 teal 加粗；其余行 navy
+- 图注仍带悬挂缩进，自然换行
+
+### 配色丢失修复（本轮坐实 3 处回归 + 全局统一）
+- Table 223：drop 行数值 "−9.38 to −6.40" 补 CENTER 对齐 + teal 加粗；winsorized 与 Other OECD 数值补 teal 加粗（前轮重写单元格时丢失）
+- 全局 body 文字 64 runs 补 193344 navy（此前继承黑色，Neal 全文为 navy；含正文格、图例、T58 标签、T180 数值）
+- 删行后行号错位导致 Std. error 行被误染 teal，已按删后索引纠正
+
+### 留白重排（右列）
+- Policy 面板 4.38→3.53 英寸（内容贴合，底距 ~0.8″）
+- Further reading 4.58→5.42 英寸，QR 与引文垂直居中（上下各 ~1.0″）
+- 释放空间给 mech 链条呼吸：220/T221/222/T223 下移重排，消除 222 与 T221 的 0.10″ 盒重叠，T223 底距 0.63″
+
+### Model 图例
+- 21pt + 段间 space_after 4pt + FE 行前 4pt 分组间隔（5pt/6pt 版本触底 0.20″ 回调）；底距 0.29″
+
+### 审计
+- 零信任审计 issues=0；六图 AR 偏差 0.0%；禁用串/分号/小字号零
+- pptx da88dcec / pdf e44da9a2 / png 0acc9fa5，工作区 = OneDrive = github_sync 三端一致
