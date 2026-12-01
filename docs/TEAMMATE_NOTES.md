@@ -95,6 +95,12 @@ assumption of panel-specific heteroskedasticity and common AR(1).
 Diagnostics: year effects p = 0.1342, country-effects F test in `xtreg` output
 p < 0.001, `xttest3` p < 0.001, `xtserial` p = 0.0006, quadratic term p = 0.5702.
 
+The poster uses a separate levels chain with its own log,
+`log_files/econ490_levels_261129.log`: headline childcare −7.925 (SE 2.709,
+p = 0.003), N = 347, translated as ≈ 0.8 pp smaller gap for a 0.1 pp-of-GDP
+spending increase. Read `poster/POSTER_HANDOFF.md` §3 before quoting any
+poster number; do not combine the two chains' coefficients in one table.
+
 ## Evidence hierarchy
 
 Primary course PDFs > original logs and data > authoritative web sources >

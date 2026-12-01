@@ -104,6 +104,16 @@ non-linearity.
 comments, checking the formatted Word tables after any rerun, the empty `literature/` and `paper/`
 folders, and the 11 Dec paper itself.
 
+### Repository additions after the 18 Nov package
+
+The snapshot above describes the graded 18 Nov submission package. This
+public repository has since gained a poster chain, a levels chain and a
+second log: `do_files/poster/`, `do_files/levels/`, `poster/`, and
+`log_files/econ490_levels_261129.log`. The paper chain's submission numbers
+above are unchanged; the levels-chain numbers used on the poster are
+catalogued in `poster/POSTER_HANDOFF.md` §3 and indexed in
+`docs/HANDOVER_INDEX.md` §6.
+
 ---
 
 ## 4. Headline numbers (authority: `log_files/econ490_all_261109.log`)
@@ -322,7 +332,8 @@ Open items: Canvas upload and comments; final check of the formatted Word tables
 to confirm the rendered page count; empty `literature/` and `paper/` folders;
 whether Canvas accepts the `.xlsx` summary table (CSV fallback exists);
 whether to ask the TA about the three documented command extensions; 2 Dec and
-7 Dec poster requirements; 11 Dec final paper.
+7 Dec poster presentations (the poster file is built and indexed in `poster/`);
+11 Dec final paper.
 
 See `docs/SUBMISSION_STATUS.md` for the actionable checklist and the ready-to-
 paste Canvas comments.

@@ -46,18 +46,29 @@ panel. Their content is either superseded or already carried forward:
 - Any father-leave coefficient, sample size or p-value from that design is retired and must not reappear in the paper.
 
 The single-file childcare PCSE variant is preserved in `legacy/prior_pcse/`
-for rollback only; see §6 below.
+for rollback only; see §7 below.
 
 ## 5. Authoritative outputs elsewhere in this repository
 
-- `log_files/econ490_all_261109.log` — the single combined log holding everything:
-  sample construction and coverage counts, diagnostics, 2019 summary, figures,
-  main, subset, build-up and winsorized estimates. Highest authority; this is
-  the only log file in the repository.
+- `log_files/econ490_all_261109.log` — the paper chain's combined log: sample
+  construction and coverage counts, diagnostics, 2019 summary, figures, main,
+  subset, build-up and winsorized estimates. Highest authority for the
+  log-gap results.
+- `log_files/econ490_levels_261129.log` — the levels chain's log: the poster's
+  headline estimate, mechanism, robustness and diagnostics. Highest authority
+  for the levels results. Never mix numbers from the two chains.
 - `tables/results_oecd_childcare_261109.docx` — main result table.
 - `1_build_data_261109.do` (`* Data sources` block) — the four data citations.
 
-## 6. Archived single file childcare variant
+## 6. Poster and levels chain
+
+| File | What it answers |
+|---|---|
+| `../poster/POSTER_HANDOFF.md` | Design system, content invariants, source of every number, rejected edits, and the edit/render/verify workflow |
+| `../poster/README.md` | Poster folder inventory and regeneration order |
+| `../poster/levels_261129/` | Levels-chain Word tables and figures behind the poster |
+
+## 7. Archived single file childcare variant
 
 `legacy/prior_pcse/` contains the earlier single-file do-file, its log, and
 its formatted PCSE table. These belong to a superseded specification with

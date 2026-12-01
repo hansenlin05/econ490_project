@@ -4,6 +4,16 @@ This file records the team's analysis and repository changes. The 17 November
 documentation and formatting correction was prepared from GitHub main. It
 does not by itself confirm that OneDrive or Canvas has been updated.
 
+## 2026-11-30 — Align navigation with the poster and levels chains
+
+The 25–29 November commits added `do_files/levels/`, `do_files/poster/`,
+`poster/` and `log_files/econ490_levels_261129.log`, but the navigation
+documents still described a single log and four numbered do-files. README,
+HANDOVER, the document index and the teammate notes now name both chains,
+both authoritative logs and the poster handoff, and link to the full number
+inventory in `poster/POSTER_HANDOFF.md` §3. The 18 Nov submission snapshot and
+all estimates are unchanged; this is documentation only.
+
 ## 2026-11-25 — Bring the paper chain in line with the team folder
 
 The master in this repository still stopped at the fifth numbered do-file,
