@@ -169,10 +169,12 @@ Full reasoning and evidence in `docs/RESEARCH_DECISIONS.md`.
 4. **Country-specific linear trends remain in the main model.** Removing them
    gives +0.092 (p = 0.5357). The quadratic term is insignificant
    (p = 0.5702) and is excluded from the main model.
-5. **Five do-files and one combined log.** The master opens
-   `econ490_all_261109.log` and all four numbered do-files write into it. The
+5. **The 18 Nov submission package uses one combined log.** Its master opens
+   `econ490_all_261109.log` and the numbered do-files write into it. The
    instructor's 18 Nov instruction asked for a single log containing every
    do-file's output, within 35 pages, and permitted `quietly` to keep it short.
+   The later levels and poster chains are separate and do not alter that
+   submission record.
 6. **No live downloads at run time.** `data_raw/` snapshots are the inputs.
 7. **The 2019 summary table is restricted to observations with the main
    regressor observed** (23 rows), exported as CSV and Excel.
@@ -234,7 +236,7 @@ nothing else needs changing.
 
 ## 8. How this repository is maintained
 
-- The four current Word tables have been formatted after Stata export with
+- The formatted Word tables have been prepared after Stata export with
   distinct column headings and explicit country FE, year FE, and trend rows.
   Rerunning Stata recreates the raw exports, so repeat that formatting before
   submission. Coefficients, SEs, stars, and N come from the exported tables.
