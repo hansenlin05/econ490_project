@@ -3,7 +3,7 @@
        log:  C:\Users\Hansen\UBC\ECON 490 003 2026W1 Seminar in Applied Economi
 > cs - 2_Team\econ490_project\log_files/econ490_levels_261129.log
   log type:  text
- opened on:  29 Nov 2026, 02:20:36
+ opened on:   3 Dec 2026, 00:57:38
 
 . 
 . /* run the numbered files in order */
@@ -1106,6 +1106,136 @@ Number of observations                           309                  38
 ** p<.01, * p<.05
 (collection ETable exported to file
  ./poster/levels_261129/results_levels_subsets_261129.docx)
+
+. 
+. * real ECEC spending per child from the SOCX share, PPP GDP and the 0-5 popul
+> ation
+. import delimited "${proj_main}/data_raw/wb_gdp_ppp_2021usd.csv", clear varnam
+> es(1)
+(encoding automatically selected: ISO-8859-1)
+(3 vars, 575 obs)
+
+. replace year = year + 1
+(575 real changes made)
+
+. save "${level_datadir}/tmp_level_ppp.dta", replace
+(file ./data_final/tmp_level_ppp.dta not found)
+file ./data_final/tmp_level_ppp.dta saved
+
+. 
+. import delimited "${proj_main}/data_raw/un_wpp_pop_0_5_2024.csv", clear varna
+> mes(1)
+(encoding automatically selected: ISO-8859-1)
+(3 vars, 575 obs)
+
+. replace year = year + 1
+(575 real changes made)
+
+. save "${level_datadir}/tmp_level_pop.dta", replace
+(file ./data_final/tmp_level_pop.dta not found)
+file ./data_final/tmp_level_pop.dta saved
+
+. 
+. use "${level_datadir}/oecd_childcare_levels_261129.dta", clear
+
+. merge 1:1 iso year using "${level_datadir}/tmp_level_ppp.dta"
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                           228
+        from master                        65  (_merge==1)
+        from using                        163  (_merge==2)
+
+    Matched                               412  (_merge==3)
+    -----------------------------------------
+
+. drop if _merge==2
+(163 observations deleted)
+
+. drop _merge
+
+. merge 1:1 iso year using "${level_datadir}/tmp_level_pop.dta"
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                           228
+        from master                        65  (_merge==1)
+        from using                        163  (_merge==2)
+
+    Matched                               412  (_merge==3)
+    -----------------------------------------
+
+. drop if _merge==2
+(163 observations deleted)
+
+. drop _merge
+
+. keep if childcare_sample==1
+(130 observations deleted)
+
+. generate per_child_1000 = (lag_socx_ecec/100) * gdp_ppp_2021usd / (pop05_thou
+> sands*1000) / 1000
+
+. label variable per_child_1000 "Real public ECEC spending per child, thousands
+>  of 2021 intl dollars"
+
+. summarize per_child_1000
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+per_chi~1000 |        347    3.896364    2.291263          0   10.53157
+
+. generate year_centered = year - 2010
+
+. sort country_id year
+
+. xtset country_id year, yearly
+
+Panel variable: country_id (unbalanced)
+ Time variable: year, 2001 to 2023, but with gaps
+         Delta: 1 year
+
+. local pc_controls father_weeks mother_weeks gdppc_k leave_gdp ///
+>     i.year i.country_id c.year_centered#i.country_id
+
+. quietly xtpcse employment_gap per_child_1000 `pc_controls', het corr(ar1)
+
+. testparm per_child_1000
+
+ ( 1)  per_child_1000 = 0
+
+           chi2(  1) =    1.60
+         Prob > chi2 =    0.2057
+
+. estimates store level_perchild_main
+
+. quietly xtpcse employment_gap per_child_1000 father_weeks mother_weeks gdppc_
+> k leave_gdp ///
+>     i.year i.country_id, het corr(ar1)
+
+. testparm per_child_1000
+
+ ( 1)  per_child_1000 = 0
+
+           chi2(  1) =    0.04
+         Prob > chi2 =    0.8349
+
+. estimates store level_perchild_notrend
+
+. etable, estimates(level_perchild_main level_perchild_notrend) ///
+>     keep(per_child_1000) mstat(N) showstars showstarsnote varlabel ///
+>     export("${level_tabledir}/results_levels_perchild_261203.docx", replace)
+
+-------------------------------------------------------------------------------------------------
+                                                                    employment_gap employment_gap
+-------------------------------------------------------------------------------------------------
+Real public ECEC spending per child, thousands of 2021 intl dollars         -0.379         -0.062
+                                                                           (0.300)        (0.298)
+Number of observations                                                         347            347
+-------------------------------------------------------------------------------------------------
+** p<.01, * p<.05
+(collection ETable exported to file
+ ./poster/levels_261129/results_levels_perchild_261203.docx)
 
 . 
 end of do-file

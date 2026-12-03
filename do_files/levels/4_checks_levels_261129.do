@@ -93,3 +93,39 @@ estimates store level_other
 etable, estimates(level_eu level_other) ///
     keep(lag_socx_ecec) mstat(N) showstars showstarsnote varlabel ///
     export("${level_tabledir}/results_levels_subsets_261129.docx", replace)
+
+* real ECEC spending per child from the SOCX share, PPP GDP and the 0-5 population
+import delimited "${proj_main}/data_raw/wb_gdp_ppp_2021usd.csv", clear varnames(1)
+replace year = year + 1
+save "${level_datadir}/tmp_level_ppp.dta", replace
+
+import delimited "${proj_main}/data_raw/un_wpp_pop_0_5_2024.csv", clear varnames(1)
+replace year = year + 1
+save "${level_datadir}/tmp_level_pop.dta", replace
+
+use "${level_datadir}/oecd_childcare_levels_261129.dta", clear
+merge 1:1 iso year using "${level_datadir}/tmp_level_ppp.dta"
+drop if _merge==2
+drop _merge
+merge 1:1 iso year using "${level_datadir}/tmp_level_pop.dta"
+drop if _merge==2
+drop _merge
+keep if childcare_sample==1
+generate per_child_1000 = (lag_socx_ecec/100) * gdp_ppp_2021usd / (pop05_thousands*1000) / 1000
+label variable per_child_1000 "Real public ECEC spending per child, thousands of 2021 intl dollars"
+summarize per_child_1000
+generate year_centered = year - 2010
+sort country_id year
+xtset country_id year, yearly
+local pc_controls father_weeks mother_weeks gdppc_k leave_gdp ///
+    i.year i.country_id c.year_centered#i.country_id
+quietly xtpcse employment_gap per_child_1000 `pc_controls', het corr(ar1)
+testparm per_child_1000
+estimates store level_perchild_main
+quietly xtpcse employment_gap per_child_1000 father_weeks mother_weeks gdppc_k leave_gdp ///
+    i.year i.country_id, het corr(ar1)
+testparm per_child_1000
+estimates store level_perchild_notrend
+etable, estimates(level_perchild_main level_perchild_notrend) ///
+    keep(per_child_1000) mstat(N) showstars showstarsnote varlabel ///
+    export("${level_tabledir}/results_levels_perchild_261203.docx", replace)

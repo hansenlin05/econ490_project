@@ -61,6 +61,33 @@ is no longer read by any do-file and is therefore no longer cited.
    https://databank.worldbank.org/source/world-development-indicators
    (accessed 14 November 2026).`
 
+## 2b. Two further frozen sources used by the levels chain
+
+The 11 Dec paper's levels chain adds a per-child spending check beyond the
+four sources above. It reads two more frozen snapshots in `data_raw/`; these
+are not touched by `1_build_data_261109.do`, so the count of four citations in
+that do-file is unchanged. The two sources are cited in the paper's
+bibliography as:
+
+5. **World Bank (PPP GDP)** — `World Bank. 2026b. World Development Indicators
+   (dataset): GDP, PPP (Constant 2021 International $) (NY.GDP.MKTP.PP.KD),
+   last updated 11 November 2026. Washington, DC: World Bank.
+   https://databank.worldbank.org/source/world-development-indicators
+   (accessed 3 December 2026).` Frozen as
+   `data_raw/wb_gdp_ppp_2021usd.csv` (23 countries, 575 rows).
+6. **UN WPP 2024 (population 0–5)** — `United Nations, Department of Economic
+   and Social Affairs, Population Division. 2024. World Population Prospects
+   2024 (dataset): Population by Single Year of Age and Sex. New York: United
+   Nations. https://population.un.org/wpp/ (accessed 3 December 2026).`
+   Single-year ages 0–5 summed and frozen as
+   `data_raw/un_wpp_pop_0_5_2024.csv` (23 countries, 575 rows).
+
+Both publisher pages were checked on 3 December 2026: the World Bank API
+metadata for `NY.GDP.MKTP.PP.KD` returns the dataset name above, and UN WPP
+2024 publishes single-age population CSVs for 237 countries. The per-child
+measure is real public ECEC spending per child aged 0–5 in thousands of 2021
+international dollars; see `do_files/levels/4_checks_levels_261129.do`.
+
 ## 3. Version evidence saved by the team (PDF filenames)
 
 - `DataBank _ The World Bank.pdf` — DataBank home page; "World Development

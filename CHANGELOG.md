@@ -4,6 +4,19 @@ This file records the team's analysis and repository changes. The 17 November
 documentation and formatting correction was prepared from GitHub main. It
 does not by itself confirm that OneDrive or Canvas has been updated.
 
+## 2026-12-03 — Sync the levels code, log and current-spec documentation
+
+The 11 Dec paper adopted the levels specification, so the public mirror now
+matches it. `4_checks_levels_261129.do` gains the per-child spending block;
+`log_files/econ490_levels_261129.log` is replaced by the rerun that contains
+it, together with `data_final/oecd_childcare_levels_261129.dta`, the per-child
+result table, and two new frozen sources in `data_raw/` (World Bank PPP GDP
+and UN WPP 2024 population). README, HANDOVER, TEAMMATE_NOTES and
+DATA_CITATIONS now lead with the levels headline (−7.925, SE 2.709) and keep
+the earlier log-gap chain (−0.472) explicitly as the 18 Nov submission
+record; the two chains' coefficients must not be combined. No paper-chain
+do-file, log or estimate changed.
+
 ## 2026-11-30 — Align navigation with the poster and levels chains
 
 The 25–29 November commits added `do_files/levels/`, `do_files/poster/`,

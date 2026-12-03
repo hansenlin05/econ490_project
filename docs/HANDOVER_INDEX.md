@@ -54,9 +54,10 @@ for rollback only; see §7 below.
   construction and coverage counts, diagnostics, 2019 summary, figures, main,
   subset, build-up and winsorized estimates. Highest authority for the
   log-gap results.
-- `log_files/econ490_levels_261129.log` — the levels chain's log: the poster's
-  headline estimate, mechanism, robustness and diagnostics. Highest authority
-  for the levels results. Never mix numbers from the two chains.
+- `log_files/econ490_levels_261129.log` — the levels chain's log: the headline
+  estimate, mechanism, robustness and diagnostics used by both the 11 Dec
+  paper and the poster. Highest authority for the paper's reported numbers.
+  Never mix numbers from the two chains.
 - `tables/results_oecd_childcare_261109.docx` — main result table.
 - `1_build_data_261109.do` (`* Data sources` block) — the four data citations.
 

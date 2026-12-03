@@ -106,31 +106,60 @@ folders, and the 11 Dec paper itself.
 
 ### Repository additions after the 18 Nov package
 
-The snapshot above describes the graded 18 Nov submission package. This
-public repository has since gained a poster chain, a levels chain and a
-second log: `do_files/poster/`, `do_files/levels/`, `poster/`, and
-`log_files/econ490_levels_261129.log`. The paper chain's submission numbers
-above are unchanged; the levels-chain numbers used on the poster are
-catalogued in `poster/POSTER_HANDOFF.md` §3 and indexed in
-`docs/HANDOVER_INDEX.md` §6.
+The snapshot above describes the graded 18 Nov Econometric Files submission
+package. This public repository has since gained a poster chain, a levels
+chain and a second log: `do_files/poster/`, `do_files/levels/`, `poster/`, and
+`log_files/econ490_levels_261129.log`. The 18 Nov log-gap submission numbers
+above are unchanged. The 11 Dec paper then adopted the levels specification:
+its reported numbers come from `log_files/econ490_levels_261129.log` and are
+the headline in §4 below, with the full inventory in `poster/POSTER_HANDOFF.md`
+§3 and the index in `docs/HANDOVER_INDEX.md` §6. The two chains are kept
+separate; do not combine their coefficients in one table.
 
 ---
 
-## 4. Headline numbers (authority: `log_files/econ490_all_261109.log`)
+## 4. Headline numbers
 
-All regressions use the 347-observation estimation sample; the subset columns
-use 309 (EU-target group) and 38 (other OECD).
+**11 Dec paper and poster — levels specification (authority:
+`log_files/econ490_levels_261129.log`).** All regressions use the
+347-observation estimation sample; the subset columns use 309 (EU-target
+group) and 38 (other OECD).
 
-- **Primary PCSE AR(1) specification**: childcare −0.472 (SE 0.135,
-  p = 0.0005). Country FE, year FE, country trends and all existing controls
-  are included. The mother-side leave control is not significant
-  (+0.021, SE 0.033, p = 0.538), and the father-side control stays
-  insignificant as well (+0.032, SE 0.028, p = 0.247).
+- **Primary PCSE AR(1) specification**: childcare −7.925 (SE 2.709,
+  p = 0.003), R² = 0.9514. The outcome is the employment gap in percentage
+  points and childcare spending enters in levels as a share of GDP, so a
+  0.1-percentage-point-of-GDP spending rise maps to about a 0.8 percentage
+  point smaller gap. Country FE, year FE, country trends and all controls
+  are included; panel-specific heteroskedasticity and a common AR(1) process
+  are used throughout.
+- **All variables winsorized at 1/99**: −8.026 (SE 2.753).
+- **Without country trends, keeping both fixed effects**: +1.032 (p = 0.713).
+  The negative association depends on the trend specification.
+- **Leave-one-country-out**: −9.376 to −6.402, all significant.
+- **Subsets**: EU-target group −7.650 (SE 2.871), other OECD −1.702
+  (SE 2.958, imprecise, descriptive only).
+- **Mechanism**: mother-specific outcome 5.314 (p = 0.043), father-specific
+  −1.877 (p = 0.274) — the narrowing runs mainly through mothers.
+- **Checks**: next-year spending placebo −2.078 (p = 0.409); spending per
+  child aged 0–5 in thousands of 2021 international dollars −0.379
+  (p = 0.206), negative but imprecise. The per-child measure uses World Bank
+  PPP GDP and UN WPP 2024 population, frozen in `data_raw/`.
+
+**18 Nov Econometric Files record — earlier log-gap specification (authority:
+`log_files/econ490_all_261109.log`).** Retained as the submitted 18 Nov
+record; its numbers are not the 11 Dec paper's headline and must not be mixed
+with the levels numbers above.
+
+- **Primary log-gap PCSE AR(1)**: childcare −0.472 (SE 0.135, p = 0.0005).
+  The mother-side leave control is not significant (+0.021, SE 0.033,
+  p = 0.538), and the father-side control is also insignificant (+0.032,
+  SE 0.028, p = 0.247). The outcome is ln(employment gap) and spending enters
+  as ln(1 + x), with lagged log real GDP per capita as the only GDP control.
 - **All six continuous variables winsorized at 1/99**: −0.479 (SE 0.133,
-  p < 0.001). The observed-data model remains preferred.
+  p < 0.001). The observed-data model remained preferred.
 - **Without country trends, keeping both fixed effects**: +0.092 (SE 0.148,
-  p = 0.536). The negative association depends on the trend specification.
-- **Level comparison**: −7.496 (SE 2.668, p = 0.005).
+  p = 0.536). The level comparison in this log-gap chain was −7.496
+  (SE 2.668, p = 0.005).
 - **Subsets**: EU-target group −0.447 (SE 0.143, p = 0.002), other OECD
   −0.198 (SE 0.243, p = 0.416). The small group has only 38 observations and
   four countries, so its estimates remain descriptive.
@@ -139,11 +168,13 @@ use 309 (EU-target group) and 38 (other OECD).
   chi2(23) = 4213.28, p < 0.001; `xtserial` p = 0.0006. The PCSE quadratic
   term has p = 0.5702.
 
-Spending uses ln(1+x). Its local elasticity is beta*x/(1+x), approximately
-−0.17 at the sample mean of 0.538 percent of GDP. Father leave uses
-ln(1+lagged weeks/10). The outcome and public leave spending use ln(x).
-Lagged real GDP per capita is the only GDP control. It controls development
-level, without imposing a Solow growth model on the employment gap.
+In that log-gap chain, spending uses ln(1+x). Its local elasticity is
+beta*x/(1+x), approximately −0.17 at the sample mean of 0.538 percent of GDP.
+Father leave uses ln(1+lagged weeks/10). The outcome and public leave spending
+use ln(x). Lagged real GDP per capita is the only GDP control. It controls
+development level, without imposing a Solow growth model on the employment gap.
+GDP growth is excluded from data preparation, sample selection, regressions
+and winsorization.
 
 The main inference is the Test7 PCSE form with panel-specific heteroskedasticity
 and common AR(1). This is not country-clustered inference. Its assumptions and

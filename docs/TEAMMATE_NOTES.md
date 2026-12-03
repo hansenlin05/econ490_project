@@ -78,28 +78,38 @@ treating a GitHub commit as a Canvas submission.
 
 Full rationale in `docs/RESEARCH_DECISIONS.md`.
 
-## Current headline numbers (from `log_files/econ490_all_261109.log`)
+## Current headline numbers — 11 Dec paper (levels)
 
-All regressions use N = 347. The subset columns use 309 and 38 observations.
-The primary PCSE AR(1) coefficient is -0.472 (SE 0.135, p = 0.0005), and the
-all-variable winsorized repeat gives -0.479 (SE 0.133, p = 0.0003). Without
-country trends, keeping both fixed effects, childcare is +0.092 (p = 0.5357).
-The level comparison gives -7.496 (p = 0.0050). The EU-target subset gives
--0.447 (SE 0.143, p = 0.002), and other OECD gives -0.198 (SE 0.243, p = 0.416).
+The 11 Dec paper and the poster use the levels specification
+(`log_files/econ490_levels_261129.log`). All regressions use N = 347; the
+subset columns use 309 and 38 observations. The primary PCSE AR(1) coefficient
+is −7.925 (SE 2.709, p = 0.003, R² = 0.9514) on the employment gap in
+percentage points, so a 0.1 pp-of-GDP spending rise maps to ≈ 0.8 pp smaller
+gap. The all-variable 1/99 winsorized repeat gives −8.026 (SE 2.753); without
+country trends, keeping both fixed effects, +1.032 (p = 0.713); leave-one-out
+−9.376 to −6.402, all significant. EU-target −7.650 (SE 2.871), other OECD
+−1.702 (SE 2.958, imprecise). Mother-specific outcome +5.314 (p = 0.043),
+father-specific −1.877 (p = 0.274): the narrowing runs mainly through mothers.
+Next-year placebo −2.078 (p = 0.409). Spending per child aged 0–5 in thousands
+of 2021 international dollars −0.379 (p = 0.206), negative but imprecise.
 
-The main local spending elasticity at mean spending of 0.538 percent of GDP
-is approximately -0.17. The model does not establish causality and its negative
-association depends on the country trend specification. PCSE uses the Test7
-assumption of panel-specific heteroskedasticity and common AR(1).
+The model does not establish causality and its negative association depends on
+the country trend specification. PCSE uses the Test7 assumption of
+panel-specific heteroskedasticity and common AR(1). Read
+`poster/POSTER_HANDOFF.md` §3 before quoting any number; do not combine the
+two chains' coefficients in one table.
 
-Diagnostics: year effects p = 0.1342, country-effects F test in `xtreg` output
-p < 0.001, `xttest3` p < 0.001, `xtserial` p = 0.0006, quadratic term p = 0.5702.
+## Earlier log-gap record — 18 Nov Econometric Files
 
-The poster uses a separate levels chain with its own log,
-`log_files/econ490_levels_261129.log`: headline childcare −7.925 (SE 2.709,
-p = 0.003), N = 347, translated as ≈ 0.8 pp smaller gap for a 0.1 pp-of-GDP
-spending increase. Read `poster/POSTER_HANDOFF.md` §3 before quoting any
-poster number; do not combine the two chains' coefficients in one table.
+Retained as the 18 Nov submission record (`log_files/econ490_all_261109.log`),
+not the paper's headline. Outcome ln(employment gap), spending ln(1+x), lagged
+log real GDP per capita the only GDP control. Primary PCSE AR(1) −0.472
+(SE 0.135, p = 0.0005); winsorized −0.479 (SE 0.133, p = 0.0003); no-trend
++0.092 (p = 0.5357); level comparison −7.496 (p = 0.0050); EU-target −0.447
+(SE 0.143, p = 0.002), other OECD −0.198 (SE 0.243, p = 0.416). Local spending
+elasticity at mean 0.538 is ≈ −0.17. Diagnostics: year effects p = 0.1342,
+country-effects F test in `xtreg` output p < 0.001, `xttest3` p < 0.001,
+`xtserial` p = 0.0006, quadratic term p = 0.5702.
 
 ## Evidence hierarchy
 
