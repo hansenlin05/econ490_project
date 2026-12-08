@@ -84,3 +84,54 @@ twoway (scatter adjusted_gap adjusted_spending, color(teal)) ///
     legend(label(1 "Adjusted spending") label(2 "Fitted line"))
 graph export "${figdir}/scatter_adjusted_261125.png", as(png) replace
 graph export "${figdir}/scatter_adjusted_261125.svg", as(svg) replace
+
+* real spending per child, built on lagged share, lagged real GDP and lagged 0-5 population
+import delimited "${datadir_raw}/un_wpp_pop_0_5_2024.csv", clear varnames(1)
+save "${datadir_final}/tmp_pop05.dta", replace
+import delimited "${datadir_raw}/wb_population_total_2026.csv", clear varnames(1)
+merge 1:1 iso year using "${datadir_final}/tmp_pop05.dta"
+keep if _merge==3
+drop _merge
+generate pop_ratio = pop_total/(pop05_thousands*1000)
+encode iso, generate(pop_id)
+xtset pop_id year, yearly
+sort pop_id year
+generate lag_pop_ratio = L1.pop_ratio
+keep iso year lag_pop_ratio
+sort iso year
+save "${datadir_final}/tmp_pop_ratio.dta", replace
+
+use "${datadir_raw}/wdi_raw.dta", clear
+keep countrycode year ny_gdp_pcap_kd
+rename countrycode iso
+encode iso, generate(gdp_id)
+xtset gdp_id year, yearly
+sort gdp_id year
+generate lag_gdp_level = L1.ny_gdp_pcap_kd
+keep iso year lag_gdp_level
+sort iso year
+save "${datadir_final}/tmp_gdp_level.dta", replace
+
+use "${datadir_final}/oecd_childcare_261109.dta", clear
+merge 1:1 iso year using "${datadir_final}/tmp_pop_ratio.dta"
+drop if _merge==2
+drop _merge
+merge 1:1 iso year using "${datadir_final}/tmp_gdp_level.dta"
+drop if _merge==2
+drop _merge
+keep if childcare_sample==1
+generate year_centered = year - 2010
+sort country_id year
+xtset country_id year, yearly
+generate spend_per_child = (lag_socx_ecec/100)*lag_gdp_level*lag_pop_ratio
+label variable spend_per_child "Lagged real public ECEC spending per child aged 0-5, constant 2015 US dollars"
+generate ln_spend_per_child = ln(1 + spend_per_child)
+label variable ln_spend_per_child "Log of one plus lagged real spending per child aged 0-5"
+quietly xtpcse ln_gender_gap ln_spend_per_child `controls', het corr(ar1)
+testparm ln_spend_per_child
+estimates store per_child
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if !missing(ln_spend_per_child), het corr(ar1)
+estimates store share_base
+etable, estimates(share_base per_child) ///
+    keep(ln_childcare_spending ln_spend_per_child) mstat(N) showstars showstarsnote varlabel ///
+    export("${tabledir}/results_spend_per_child_261203.docx", replace)

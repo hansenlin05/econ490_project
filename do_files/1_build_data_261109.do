@@ -2,7 +2,8 @@
    1_build_data_261109.do | build the OECD childcare panel from the raw sources
    output oecd_childcare_261109.dta, OECD countries seen from 2000 to 2024
    inputs were country_codes.csv, ilo_household_raw.csv, oecd_socx_ecec_gdp.csv,
-   oecd_socx_tp512_leave.csv, oecd_leave_timeseries.csv and wdi_raw.dta */
+   oecd_socx_tp512_leave.csv, oecd_leave_timeseries.csv, wdi_raw.dta,
+   un_wpp_pop_0_5_2024.csv and wb_population_total_2026.csv */
 
 * Data sources, the copies we actually read sit in data_raw
 * International Labour Organization. 2026. "Employment rate by sex and household
@@ -16,8 +17,12 @@
 *   OECD Family Database, updated November 2026. Paris: OECD.
 *   https://webfs.oecd.org/els-com/Family_Database/PF2_5_Trends_in_leave_entitlements_around_childbirth.xlsx
 *   (accessed 14 November 2026).
-* World Bank. 2026. World Development Indicators (dataset), NY.GDP.PCAP.KD,
-*   last updated 11 November 2026. Washington, DC: World Bank.
+* United Nations. 2024. World Population Prospects (dataset), population aged
+*   0-5 by country and year. New York: United Nations, Department of Economic
+*   and Social Affairs, Population Division. https://population.un.org/wpp/
+*   (accessed 3 December 2026).
+* World Bank. 2026. World Development Indicators (dataset), NY.GDP.PCAP.KD and
+*   SP.POP.TOTL, last updated 11 November 2026. Washington, DC: World Bank.
 *   https://databank.worldbank.org/source/world-development-indicators
 *   (accessed 14 November 2026).
 

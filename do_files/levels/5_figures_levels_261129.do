@@ -6,6 +6,23 @@ keep if childcare_sample==1
 generate year_centered = year - 2010
 xtset country_id year, yearly
 
+* distribution of prior-year spending with a normal reference curve
+summarize lag_socx_ecec, detail
+histogram lag_socx_ecec, bin(20) ///
+    color("23 46 49%80") lcolor(white) ///
+    normal normopts(lcolor("173 76 20") lwidth(medthick)) ///
+    xtitle("Prior-year public ECEC spending (% of GDP)") ytitle("Density") ///
+    graphregion(color(white)) xsize(8) ysize(4) scale(2.2)
+graph export "${level_figdir}/stata_hist_spending_levels_261129.png", as(png) replace width(1800)
+
+* plot the raw spending-gap association in levels
+twoway (scatter employment_gap lag_socx_ecec, msize(small) mcolor("23 46 49%65")) ///
+    (lfit employment_gap lag_socx_ecec, lcolor("23 46 49") lwidth(medthick)), ///
+    xtitle("Prior-year public ECEC spending (% of GDP)") ytitle("Employment gap (pp)") ///
+    ylabel(, grid glcolor("203 218 216")) ///
+    legend(off) graphregion(color(white)) xsize(10) ysize(4.4) scale(2.2)
+graph export "${level_figdir}/stata_raw_scatter_levels_261129.png", as(png) replace width(2400)
+
 * cap each continuous variable at the 1st and 99th percentile
 quietly summarize employment_gap, detail
 local low_gap = r(p1)
@@ -59,9 +76,10 @@ regress w_employment_gap `adjust_w'
 predict gap_hat, xb
 generate adjusted_gap = w_employment_gap - gap_hat
 regress adjusted_gap adjusted_spending
-twoway (scatter adjusted_gap adjusted_spending, msize(small) mcolor("20 125 135%70")) ///
-    (lfit adjusted_gap adjusted_spending, lcolor("20 53 72") lwidth(medthick)), ///
+twoway (scatter adjusted_gap adjusted_spending, msize(small) mcolor("23 46 49%65")) ///
+    (lfit adjusted_gap adjusted_spending, lcolor("23 46 49") lwidth(medthick)), ///
     xtitle("Adjusted childcare spending (% of GDP)") ytitle("Adjusted employment gap (pp)") ///
+    ylabel(, grid glcolor("203 218 216")) ///
     legend(off) graphregion(color(white)) xsize(10) ysize(4.4) scale(2.2)
 graph export "${level_figdir}/stata_adjusted_scatter_levels_261129.png", as(png) replace width(2400)
 
@@ -88,10 +106,9 @@ quietly xtpcse w_employment_gap w_lag_socx_ecec w_father_weeks w_mother_weeks w_
     w_leave_gdp i.year i.country_id c.year_centered#i.country_id, het corr(ar1)
 replace coefficient = _b[w_lag_socx_ecec] if step == 6
 keep if !missing(coefficient)
-twoway connected coefficient step, sort mcolor("20 125 135") lcolor("20 125 135") ///
-    lwidth(medthick) msize(medium) ///
-    xlabel(1 "Childcare" 2 "+ Father" 3 "+ Mother" 4 "+ GDP" 5 "+ Leave" 6 "Winsorized", angle(45) labsize(medium)) ///
-    ylabel(-9.4(.4)-7.8, angle(horizontal)) ytitle("Coefficient") xtitle("") ///
-    xsize(8) ysize(3) scale(2.4) graphregion(color(white) margin(r+6))
+twoway bar coefficient step, barwidth(0.62) color("23 46 49") base(-7.6) ///
+    xlabel(1 "Childcare" 2 "+ Father" 3 "+ Mother" 4 "+ GDP" 5 "+ Leave" 6 "Winsor.", labsize(small)) ///
+    ylabel(-9.4(.4)-7.6, angle(horizontal) format(%4.1f)) ytitle("Coefficient") xtitle("") ///
+    xsize(9) ysize(3.2) scale(2.4) graphregion(color(white) margin(r+10))
 graph export "${level_figdir}/stata_buildup_graph_levels_261129.png", as(png) replace width(1800)
 restore

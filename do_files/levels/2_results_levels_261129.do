@@ -89,3 +89,8 @@ etable, estimates(level_pcse level_no_trend level_winsor) ///
          w_lag_socx_ecec w_father_weeks w_mother_weeks w_gdppc_k w_leave_gdp) ///
     mstat(N) showstars showstarsnote varlabel column(dvlabel) ///
     export("${level_tabledir}/results_levels_main_261129.docx", replace)
+
+* check for curvature on the same sample
+xtpcse employment_gap c.lag_socx_ecec##c.lag_socx_ecec father_weeks mother_weeks gdppc_k leave_gdp ///
+    i.year i.country_id c.year_centered#i.country_id, het corr(ar1)
+testparm c.lag_socx_ecec#c.lag_socx_ecec
