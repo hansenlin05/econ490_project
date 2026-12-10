@@ -82,6 +82,7 @@ These choices were made against the hard rubric in
 | Prefer whitelist compliance over byte-identical CSVs when only storage precision changes | The `string()` removal is the latest application: the built panel's values were unchanged bit-for-bit, so every coefficient, standard error, p-value and sample size was unchanged |
 | Access dates: SOCX 16 November 2026, the other three sources 14 November 2026 | Kept exactly as written in the do-file citation block; see `docs/DATA_CITATIONS.md` |
 | OneDrive is the submission source; GitHub is the public reproducibility record | Standing instruction. Graded files go to Canvas from OneDrive; this repository is updated as a public record when the team asks |
+| Paper hard-formatting follows the course text, with journal conventions filling only the gaps | Checked against AER/AEA official pages, APA 7 and published-paper samples (November–December 2026): the AEA recommendation of 12 pt / 1.5 spacing / ~1-inch margins corroborates the course triplet; journal first pages put title/authors/abstract on page one, but the course scores a separate title page (2/50), so the course structure stands. AEA's no-asterisks rule conflicts with the course's star-significance requirement — stars kept. Every DOI in the Bibliography was resolved and verified against Crossref/doi.org metadata; reference-list URLs are clickable hyperlinks in the submitted docx. Details: `docs/LITERATURE_SOURCES.md` §2 |
 
 ## 5. Still open (team decisions, not yet settled)
 
