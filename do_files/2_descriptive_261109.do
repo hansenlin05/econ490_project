@@ -94,6 +94,19 @@ twoway (histogram ln_childcare_spending if eu_childcare==1, color(navy) lcolor(b
     legend(label(1 "EU-target group") label(2 "Other OECD")) graphregion(color(white))
 graph export "${figdir}/histogram_childcare_byregion_261109.png", as(png) replace
 
+* observed gaps and separate country fits over the shared window
+twoway (line employment_gap year if iso=="FRA" & inrange(year,2001,2021), sort lcolor("20 53 72") lwidth(medthick)) ///
+    (lfit employment_gap year if iso=="FRA" & inrange(year,2001,2021), lcolor("20 53 72") lpattern(dash)) ///
+    (line employment_gap year if iso=="AUT" & inrange(year,2001,2021), sort lcolor("20 125 135") lwidth(medthick)) ///
+    (lfit employment_gap year if iso=="AUT" & inrange(year,2001,2021), lcolor("20 125 135") lpattern(dash)) ///
+    (line employment_gap year if iso=="BEL" & inrange(year,2001,2021), sort lcolor("174 92 51") lwidth(medthick)) ///
+    (lfit employment_gap year if iso=="BEL" & inrange(year,2001,2021), lcolor("174 92 51") lpattern(dash)), ///
+    legend(order(1 "France" 3 "Austria" 5 "Belgium") rows(1) size(small) position(6) ring(1)) ///
+    xtitle("Year") ytitle("Gap (pp)") xlabel(2001(2)2021, angle(45) labsize(medium)) ///
+    ylabel(15(5)35, labsize(medium) format(%3.0f)) ///
+    xsize(8) ysize(5) scale(2.0) graphregion(color(white))
+graph export "${figdir}/country_paths_261129.png", as(png) replace width(2700)
+
 * same specification in each group and in the full sample
 * the EU Barcelona targets tied childcare access to parental work
 * https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022H1220(01)

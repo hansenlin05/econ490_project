@@ -3,7 +3,7 @@
        log:  C:\Users\Hansen\UBC\ECON 490 003 2026W1 Seminar in Applied Economi
 > cs - 2_Team\econ490_project\log_files/econ490_all_261109.log
   log type:  text
- opened on:   9 Dec 2026, 17:32:11
+ opened on:   9 Dec 2026, 17:51:11
 
 . 
 . /* run the numbered files in order, no per-file logs inside them */
@@ -638,7 +638,6 @@ file ./tables/descriptive_2019_oecd_childcare_261109.csv saved
 (17,556 real changes made)
 
 .     save "${datadir_final}/tmp_gdp_prior_2015usd.dta", replace
-(file ./data_final/tmp_gdp_prior_2015usd.dta not found)
 file ./data_final/tmp_gdp_prior_2015usd.dta saved
 
 . 
@@ -715,7 +714,6 @@ file ./tables/descriptive_2019_levels_261209.xlsx saved
 
 .     export delimited using "${tabledir}/descriptive_2019_levels_261209.csv", 
 > replace
-(file ./tables/descriptive_2019_levels_261209.csv not found)
 file ./tables/descriptive_2019_levels_261209.csv saved
 
 . restore
@@ -777,6 +775,31 @@ file ./figures/scatter_gap_childcare_261109.png saved as PNG format
 . graph export "${figdir}/histogram_childcare_byregion_261109.png", as(png) rep
 > lace
 file ./figures/histogram_childcare_byregion_261109.png saved as PNG format
+
+. 
+. * observed gaps and separate country fits over the shared window
+. twoway (line employment_gap year if iso=="FRA" & inrange(year,2001,2021), sor
+> t lcolor("20 53 72") lwidth(medthick)) ///
+>     (lfit employment_gap year if iso=="FRA" & inrange(year,2001,2021), lcolor
+> ("20 53 72") lpattern(dash)) ///
+>     (line employment_gap year if iso=="AUT" & inrange(year,2001,2021), sort l
+> color("20 125 135") lwidth(medthick)) ///
+>     (lfit employment_gap year if iso=="AUT" & inrange(year,2001,2021), lcolor
+> ("20 125 135") lpattern(dash)) ///
+>     (line employment_gap year if iso=="BEL" & inrange(year,2001,2021), sort l
+> color("174 92 51") lwidth(medthick)) ///
+>     (lfit employment_gap year if iso=="BEL" & inrange(year,2001,2021), lcolor
+> ("174 92 51") lpattern(dash)), ///
+>     legend(order(1 "France" 3 "Austria" 5 "Belgium") rows(1) size(small) posi
+> tion(6) ring(1)) ///
+>     xtitle("Year") ytitle("Gap (pp)") xlabel(2001(2)2021, angle(45) labsize(m
+> edium)) ///
+>     ylabel(15(5)35, labsize(medium) format(%3.0f)) ///
+>     xsize(8) ysize(5) scale(2.0) graphregion(color(white))
+
+. graph export "${figdir}/country_paths_261129.png", as(png) replace width(2700
+> )
+file ./figures/country_paths_261129.png saved as PNG format
 
 . 
 . * same specification in each group and in the full sample
