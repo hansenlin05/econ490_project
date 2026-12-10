@@ -29,6 +29,48 @@ preserve
     export delimited using "${tabledir}/descriptive_2019_oecd_childcare_261109.csv", replace
 restore
 
+* summary statistics in levels for the paper table, prior-year values, 2019 estimation sample
+preserve
+    use "${datadir_raw}/wdi_raw.dta", clear
+    keep countrycode year ny_gdp_pcap_kd
+    rename countrycode iso
+    rename ny_gdp_pcap_kd gdppc_prior
+    replace year = year + 1
+    save "${datadir_final}/tmp_gdp_prior_2015usd.dta", replace
+
+    use "${datadir_final}/oecd_childcare_261109.dta", clear
+    merge 1:1 iso year using "${datadir_final}/tmp_gdp_prior_2015usd.dta"
+    drop if _merge==2
+    drop _merge
+    keep if year==2019 & !missing(lag_socx_ecec) & !missing(employment_gap)
+    generate father_weeks_prior = lag_fatherweeks10*10
+    generate mother_weeks_prior = lag_motherweeks10*10
+    generate gdppc_k_prior = gdppc_prior/1000
+
+    collapse ///
+        (mean) mean_gap=employment_gap (sd) sd_gap=employment_gap ///
+        (min) min_gap=employment_gap (max) max_gap=employment_gap ///
+        (count) n_gap=employment_gap ///
+        (mean) mean_spend=lag_socx_ecec (sd) sd_spend=lag_socx_ecec ///
+        (min) min_spend=lag_socx_ecec (max) max_spend=lag_socx_ecec ///
+        (count) n_spend=lag_socx_ecec ///
+        (mean) mean_fw=father_weeks_prior (sd) sd_fw=father_weeks_prior ///
+        (min) min_fw=father_weeks_prior (max) max_fw=father_weeks_prior ///
+        (count) n_fw=father_weeks_prior ///
+        (mean) mean_mw=mother_weeks_prior (sd) sd_mw=mother_weeks_prior ///
+        (min) min_mw=mother_weeks_prior (max) max_mw=mother_weeks_prior ///
+        (count) n_mw=mother_weeks_prior ///
+        (mean) mean_gdp=gdppc_k_prior (sd) sd_gdp=gdppc_k_prior ///
+        (min) min_gdp=gdppc_k_prior (max) max_gdp=gdppc_k_prior ///
+        (count) n_gdp=gdppc_k_prior ///
+        (mean) mean_leave=leave_gdp (sd) sd_leave=leave_gdp ///
+        (min) min_leave=leave_gdp (max) max_leave=leave_gdp ///
+        (count) n_leave=leave_gdp
+    list
+    export excel using "${tabledir}/descriptive_2019_levels_261209.xlsx", replace
+    export delimited using "${tabledir}/descriptive_2019_levels_261209.csv", replace
+restore
+
 keep if childcare_sample==1
 generate year_centered = year - 2010
 xtset country_id year, yearly

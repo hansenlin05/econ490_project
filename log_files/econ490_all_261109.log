@@ -3,7 +3,7 @@
        log:  C:\Users\Hansen\UBC\ECON 490 003 2026W1 Seminar in Applied Economi
 > cs - 2_Team\econ490_project\log_files/econ490_all_261109.log
   log type:  text
- opened on:   3 Dec 2026, 15:18:57
+ opened on:   9 Dec 2026, 17:32:11
 
 . 
 . /* run the numbered files in order, no per-file logs inside them */
@@ -618,6 +618,105 @@ file ./tables/descriptive_2019_oecd_childcare_261109.xlsx saved
 .     export delimited using "${tabledir}/descriptive_2019_oecd_childcare_26110
 > 9.csv", replace
 file ./tables/descriptive_2019_oecd_childcare_261109.csv saved
+
+. restore
+
+. 
+. * summary statistics in levels for the paper table, prior-year values, 2019 e
+> stimation sample
+. preserve
+
+.     use "${datadir_raw}/wdi_raw.dta", clear
+
+.     keep countrycode year ny_gdp_pcap_kd
+
+.     rename countrycode iso
+
+.     rename ny_gdp_pcap_kd gdppc_prior
+
+.     replace year = year + 1
+(17,556 real changes made)
+
+.     save "${datadir_final}/tmp_gdp_prior_2015usd.dta", replace
+(file ./data_final/tmp_gdp_prior_2015usd.dta not found)
+file ./data_final/tmp_gdp_prior_2015usd.dta saved
+
+. 
+.     use "${datadir_final}/oecd_childcare_261109.dta", clear
+
+.     merge 1:1 iso year using "${datadir_final}/tmp_gdp_prior_2015usd.dta"
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                        17,079
+        from master                         0  (_merge==1)
+        from using                     17,079  (_merge==2)
+
+    Matched                               477  (_merge==3)
+    -----------------------------------------
+
+.     drop if _merge==2
+(17,079 observations deleted)
+
+.     drop _merge
+
+.     keep if year==2019 & !missing(lag_socx_ecec) & !missing(employment_gap)
+(454 observations deleted)
+
+.     generate father_weeks_prior = lag_fatherweeks10*10
+
+.     generate mother_weeks_prior = lag_motherweeks10*10
+
+.     generate gdppc_k_prior = gdppc_prior/1000
+
+. 
+.     collapse ///
+>         (mean) mean_gap=employment_gap (sd) sd_gap=employment_gap ///
+>         (min) min_gap=employment_gap (max) max_gap=employment_gap ///
+>         (count) n_gap=employment_gap ///
+>         (mean) mean_spend=lag_socx_ecec (sd) sd_spend=lag_socx_ecec ///
+>         (min) min_spend=lag_socx_ecec (max) max_spend=lag_socx_ecec ///
+>         (count) n_spend=lag_socx_ecec ///
+>         (mean) mean_fw=father_weeks_prior (sd) sd_fw=father_weeks_prior ///
+>         (min) min_fw=father_weeks_prior (max) max_fw=father_weeks_prior ///
+>         (count) n_fw=father_weeks_prior ///
+>         (mean) mean_mw=mother_weeks_prior (sd) sd_mw=mother_weeks_prior ///
+>         (min) min_mw=mother_weeks_prior (max) max_mw=mother_weeks_prior ///
+>         (count) n_mw=mother_weeks_prior ///
+>         (mean) mean_gdp=gdppc_k_prior (sd) sd_gdp=gdppc_k_prior ///
+>         (min) min_gdp=gdppc_k_prior (max) max_gdp=gdppc_k_prior ///
+>         (count) n_gdp=gdppc_k_prior ///
+>         (mean) mean_leave=leave_gdp (sd) sd_leave=leave_gdp ///
+>         (min) min_leave=leave_gdp (max) max_leave=leave_gdp ///
+>         (count) n_leave=leave_gdp
+
+.     list
+
+     +------------------------------------------------------------------------+
+  1. | mean_gap |   sd_gap |  min_gap | max_gap | n_gap | mean_s~d | sd_spend |
+     |  29.4037 | 15.02172 | 9.281006 |  58.573 |    23 | .5891305 | .2231466 |
+     |----------+----------+--------------------+-----------------------------|
+     | min_sp~d | max_sp~d | n_spend |  mean_fw |    sd_fw | min_fw | max_fw  |
+     |     .316 |    1.291 |      23 | 5.076173 | 7.758401 |      0 |   28.6  |
+     |------------------------------------------------------------------------|
+     | n_fw  | mean_mw  |    sd_mw  | min_mw  | max_mw  |  n_mw  |  mean_gdp  |
+     |   23  | 56.0698  | 54.26663  |      0  |    216  |    23  |  28.97906  |
+     |-----------------------------------------------------------+------------|
+     |   sd_gdp  |  min_gdp  |   max_gdp  |  n_gdp  |  mean_l~e  |  sd_leave  |
+     | 17.79836  | 6.353547  |  74.02905  |     23  |     .3725  |  .3018537  |
+     |-----------------------+------------------------------------------------|
+     |       min_le~e        |        max_le~e        |        n_leave        |
+     |           .021        |           1.207        |             20        |
+     +------------------------------------------------------------------------+
+
+.     export excel using "${tabledir}/descriptive_2019_levels_261209.xlsx", rep
+> lace
+file ./tables/descriptive_2019_levels_261209.xlsx saved
+
+.     export delimited using "${tabledir}/descriptive_2019_levels_261209.csv", 
+> replace
+(file ./tables/descriptive_2019_levels_261209.csv not found)
+file ./tables/descriptive_2019_levels_261209.csv saved
 
 . restore
 
