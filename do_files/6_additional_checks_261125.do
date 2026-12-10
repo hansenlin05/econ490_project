@@ -56,12 +56,53 @@ etable, estimates(placebo_base placebo_joint) ///
     keep(ln_childcare_spending lead_spending) mstat(N) showstars showstarsnote varlabel ///
     export("${tabledir}/results_placebo_261125.docx", replace)
 
-* re-estimate after dropping each country in turn
-levelsof iso, local(countries)
-foreach country of local countries {
-    quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="`country'", het corr(ar1)
-    estimates store omit_`country'
-}
+* re-estimate after dropping each country in turn, one block per country
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="AUT", het corr(ar1)
+estimates store omit_AUT
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="BEL", het corr(ar1)
+estimates store omit_BEL
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="CAN", het corr(ar1)
+estimates store omit_CAN
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="CHL", het corr(ar1)
+estimates store omit_CHL
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="COL", het corr(ar1)
+estimates store omit_COL
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="CZE", het corr(ar1)
+estimates store omit_CZE
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="DEU", het corr(ar1)
+estimates store omit_DEU
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="ESP", het corr(ar1)
+estimates store omit_ESP
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="EST", het corr(ar1)
+estimates store omit_EST
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="FRA", het corr(ar1)
+estimates store omit_FRA
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="GBR", het corr(ar1)
+estimates store omit_GBR
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="GRC", het corr(ar1)
+estimates store omit_GRC
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="HUN", het corr(ar1)
+estimates store omit_HUN
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="IRL", het corr(ar1)
+estimates store omit_IRL
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="ITA", het corr(ar1)
+estimates store omit_ITA
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="LTU", het corr(ar1)
+estimates store omit_LTU
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="LUX", het corr(ar1)
+estimates store omit_LUX
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="LVA", het corr(ar1)
+estimates store omit_LVA
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="NLD", het corr(ar1)
+estimates store omit_NLD
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="POL", het corr(ar1)
+estimates store omit_POL
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="PRT", het corr(ar1)
+estimates store omit_PRT
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="SVN", het corr(ar1)
+estimates store omit_SVN
+quietly xtpcse ln_gender_gap ln_childcare_spending `controls' if iso!="TUR", het corr(ar1)
+estimates store omit_TUR
 etable, estimates(omit_AUT omit_BEL omit_CAN omit_CHL omit_COL omit_CZE omit_DEU omit_ESP omit_EST omit_FRA omit_GBR omit_GRC omit_HUN omit_IRL omit_ITA omit_LTU omit_LUX omit_LVA omit_NLD omit_POL omit_PRT omit_SVN omit_TUR) ///
     keep(ln_childcare_spending) mstat(N) showstars showstarsnote ///
     export("${tabledir}/results_leave_one_out_261125.docx", replace)
