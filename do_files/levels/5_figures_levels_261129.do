@@ -8,10 +8,15 @@ xtset country_id year, yearly
 
 * distribution of prior-year spending with a normal reference curve
 summarize lag_socx_ecec, detail
+* cap marks at the sample mean and median of spending
+quietly summarize lag_socx_ecec, detail
+local spend_mean = r(mean)
+local spend_med = r(p50)
 histogram lag_socx_ecec, bin(20) ///
     color("23 46 49%80") lcolor(white) ///
     normal normopts(lcolor("173 76 20") lwidth(medthick)) ///
     xtitle("Prior-year public ECEC spending (% of GDP)") ytitle("Density") ///
+    xline(`spend_mean' `spend_med', lcolor("20 53 72") lpattern(dash)) ///
     graphregion(color(white)) xsize(8) ysize(4) scale(2.2)
 graph export "${level_figdir}/stata_hist_spending_levels_261129.png", as(png) replace width(1800)
 

@@ -3,7 +3,7 @@
        log:  C:\Users\Hansen\UBC\ECON 490 003 2026W1 Seminar in Applied Economi
 > cs - 2_Team\econ490_project\log_files/econ490_levels_261129.log
   log type:  text
- opened on:   8 Dec 2026, 14:42:52
+ opened on:   9 Dec 2026, 21:11:48
 
 . 
 . /* run the numbered files in order */
@@ -1152,6 +1152,52 @@ SVN -8.0047084 2.7705618
 TUR -7.868412 2.7236091
 
 . 
+. * count narrowing national gaps with a simple trend per country
+. local n_trend = 0
+
+. local n_narrow = 0
+
+. foreach country of local countries {
+  2.     quietly summarize employment_gap if iso=="`country'"
+  3.     if r(N) >= 2 {
+  4.         local n_trend = `n_trend' + 1
+  5.         quietly regress employment_gap year if iso=="`country'"
+  6.         if _b[year] < 0 {
+  7.             local n_narrow = `n_narrow' + 1
+  8.         }
+  9.         display "`country' " _b[year] " " _se[year]
+ 10.     }
+ 11. }
+AUT -.58646624 .09304267
+BEL -.34537799 .0634635
+CHL -.90852772 .10736161
+COL .36145718 .12711358
+CZE -.64103834 .14075471
+DEU -.72424431 .07619287
+ESP -1.3938453 .18987949
+EST -.08998291 .20203394
+FRA -.60100664 .05356848
+GBR -.39726162 .03879529
+GRC -.11307558 .19758301
+HUN -.43082072 .24468324
+IRL -.50474716 .20038491
+ITA .24183999 .14300335
+LTU .4282499 .46499701
+LUX -1.562321 .15019166
+LVA -.30532074 .55670663
+NLD -.63612856 .06918194
+POL -.47867328 .17085429
+PRT -.73563712 .13644673
+SVN -.23853574 .21845284
+TUR -.70845338 .05829131
+
+. display "countries with estimable national trends: `n_trend'"
+countries with estimable national trends: 22
+
+. display "countries where the gap narrowed: `n_narrow'"
+countries where the gap narrowed: 19
+
+. 
 . * the full window, the pre-pandemic window, and the years outside 2020-2021
 . local covid_controls lag_socx_ecec father_weeks mother_weeks gdppc_k leave_gd
 > p ///
@@ -1404,11 +1450,19 @@ Panel variable: country_id (unbalanced)
 95%        1.202          1.314       Skewness       .8548218
 99%        1.307          1.319       Kurtosis       4.224886
 
+. * cap marks at the sample mean and median of spending
+. quietly summarize lag_socx_ecec, detail
+
+. local spend_mean = r(mean)
+
+. local spend_med = r(p50)
+
 . histogram lag_socx_ecec, bin(20) ///
 >     color("23 46 49%80") lcolor(white) ///
 >     normal normopts(lcolor("173 76 20") lwidth(medthick)) ///
 >     xtitle("Prior-year public ECEC spending (% of GDP)") ytitle("Density") //
 > /
+>     xline(`spend_mean' `spend_med', lcolor("20 53 72") lpattern(dash)) ///
 >     graphregion(color(white)) xsize(8) ysize(4) scale(2.2)
 (bin=20, start=0, width=.06595)
 

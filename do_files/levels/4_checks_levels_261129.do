@@ -69,6 +69,23 @@ foreach country of local countries {
     display "`country' " _b[lag_socx_ecec] " " _se[lag_socx_ecec]
 }
 
+* count narrowing national gaps with a simple trend per country
+local n_trend = 0
+local n_narrow = 0
+foreach country of local countries {
+    quietly summarize employment_gap if iso=="`country'"
+    if r(N) >= 2 {
+        local n_trend = `n_trend' + 1
+        quietly regress employment_gap year if iso=="`country'"
+        if _b[year] < 0 {
+            local n_narrow = `n_narrow' + 1
+        }
+        display "`country' " _b[year] " " _se[year]
+    }
+}
+display "countries with estimable national trends: `n_trend'"
+display "countries where the gap narrowed: `n_narrow'"
+
 * the full window, the pre-pandemic window, and the years outside 2020-2021
 local covid_controls lag_socx_ecec father_weeks mother_weeks gdppc_k leave_gdp ///
     i.year i.country_id c.year_centered#i.country_id
