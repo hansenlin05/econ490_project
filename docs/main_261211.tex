@@ -1,0 +1,585 @@
+\documentclass[12pt,a4paper]{article}
+% Minding the Gap -- ECON 490 final paper (LaTeX version of the Word manuscript)
+% Compile with pdfLaTeX (Overleaf default). Upload main.tex together with the figures/ folder.
+% Before submitting:
+%   * figures/stata_relationships_levels_261211.png is a preview of Figure 3. Replace it with the
+%     PNG that 5_figures_levels_261129.do exports under the same name.
+%   * Yellow boxes (\colorbox{yellow}{...}) mark the GDP-split results still to be filled in after
+%     the levels chain is rerun (Section 4.4 and Table 1).
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}            % Times; on Overleaf you may use \usepackage{newtxtext,newtxmath} instead
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,array,longtable}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[labelsep=colon,font=normalsize,skip=6pt]{caption}
+\captionsetup[table]{position=top}
+\captionsetup[figure]{position=top}
+\usepackage{etoolbox}
+\AtBeginEnvironment{table}{\singlespacing}
+\AtBeginEnvironment{figure}{\singlespacing}
+\usepackage{xurl}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\setlength{\tabcolsep}{4pt}
+\setlength{\parindent}{1.5em}
+\renewcommand{\arraystretch}{1.15}
+\providecommand{\checkmark}{\ensuremath{\surd}}
+
+\begin{document}
+
+% ---------------- title page ----------------
+\begin{titlepage}
+\centering
+\vspace*{0.5cm}
+{\LARGE\bfseries Minding the Gap:\par}
+\vspace{0.4cm}
+{\Large Public Childcare Spending and the Parental Employment Gap\par}
+\vspace{1cm}
+{\large Zewen Jin, Hanzheng Lin, and Sultana Razia\footnote{The order of authors is alphabetical. We thank Dr. Marina Adshade and teaching assistant Satish Wasti for substantive guidance, comments, and suggestions that improved the design and presentation of this paper. All data used in this paper are publicly available from the sources cited in the Bibliography.}\par}
+\vspace{0.3cm}
+{ECON\_V 490 003 2026W1: Seminar in Applied Economics\par}
+{Vancouver School of Economics at the University of British Columbia\par}
+{Instructor: Dr. Marina Adshade\par}
+{December 11, 2026\par}
+
+\vspace{0.8cm}
+\begin{minipage}{0.9\linewidth}
+\singlespacing\small
+\noindent\textbf{Abstract:} Cross-country studies of childcare and work usually compare women's employment with men's and treat childcare as a policy for women. We ask instead whether public spending on early childhood education and care (ECEC) narrows the employment gap between fathers and mothers of children under six, the parents childcare policy targets. Public childcare lowers the cost of paid work for the second earner, usually the mother. Using an unbalanced panel of 23 OECD countries over 2001--2023 (347 country-years) from ILOSTAT, OECD and World Bank data, we regress the father-minus-mother employment rate on public ECEC spending lagged one year, to limit reverse causality. Models include country and year fixed effects, country-specific linear trends, both parents' paid leave, public leave spending and GDP per capita, with panel-corrected standard errors and AR(1) errors. We measure spending as a share of GDP, capturing national budgetary effort, and as real dollars per child. Raising spending from 0.5\% to 0.6\% of GDP is associated with a gap 0.8 percentage points smaller ($-$7.925, SE 2.709). The narrowing comes from mothers' employment (+5.314, SE 2.622), not fathers' ($-$1.877, SE 1.717); it holds in the EU childcare-target countries ($-$7.650), and the association is 2.5 times stronger at low spending than at high spending. It survives winsorizing, dropping any country and controlling for next year's spending, but disappears without country trends (+1.032), and the per-child estimate is negative but imprecise ($-$0.379, SE 0.300). Within a country's own path, larger public childcare budgets accompany higher employment among mothers of young children.
+
+\medskip
+\noindent\textbf{JEL Codes:} J13, J16, J21, C33\\
+\noindent\textbf{Keywords:} public childcare spending; parental employment gap; gender employment gap; parental leave; OECD countries; panel data
+\end{minipage}
+\end{titlepage}
+\setcounter{footnote}{1}
+\pagenumbering{arabic}
+
+\section{Introduction}
+
+Across the OECD, the employment gap between fathers and mothers of young children has been closing, but unevenly. Figure 1 shows how differently the gap moved in France, Austria and Belgium between 2001 and 2021, and Figure 2 shows that it narrowed in 19 of the 22 countries for which we can estimate a national trend, from more than 1.5 percentage points a year in Luxembourg to slight increases in Italy, Colombia and Lithuania. This raises a question for childcare policy: within OECD countries, is higher public childcare spending associated with a smaller employment gap between parents once each country's long-run trend is taken into account?
+
+\begin{figure}[H]
+\centering
+\caption{Observed gaps and fitted country trends, 2001--2021}
+\includegraphics[width=0.87\linewidth]{figures/stata_country_paths.png}
+\par\vspace{4pt}{\footnotesize\setlength{\parindent}{0pt}\textit{Notes:} Dashed lines are linear fits for France, Austria, and Belgium. The figure illustrates the country paths rather than reporting a regression estimate. Source: International Labour Organization (2026); authors' calculations.\par}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\caption{Annual change in the parental employment gap by country}
+\includegraphics[width=0.75\linewidth]{figures/stata_country_slopes.png}
+\par\vspace{4pt}{\footnotesize\setlength{\parindent}{0pt}\textit{Notes:} Each bar is the slope from a linear regression of GENDER\_GAP on year for one country in the estimation sample, in percentage points per year; Canada, with a single observation, is excluded. Teal bars show a narrowing gap and orange bars a widening gap. Source: Authors' calculations from International Labour Organization (2026).\par}
+\end{figure}
+
+Borowsky et al. (2022) model how childcare subsidies lower what families pay for formal care and raise maternal employment, and Bauernschuster and Schlotter (2015) find that expanding public childcare in Germany increased employment among mothers of young children. Two reasons lead us to expect a negative association between public childcare spending and the gap between parents. First, if additional spending makes suitable care more affordable or available, the second earner, usually the mother, faces a lower cost of taking paid work. Second, because childcare constraints keep more mothers than fathers out of paid work, easing them should narrow the gap.
+
+In plain terms, we ask whether countries that spend more public money on childcare for young children have a smaller gap between the employment rates of fathers and mothers. We follow 23 OECD countries between 2001 and 2023 (347 country-years), measuring the gap among partnered parents aged 25--54 with a child under six (International Labour Organization 2026) and childcare as prior-year public spending, both as a share of GDP and in real dollars per child (OECD 2026a). We compare each country with itself over time, control for paid leave for both parents, public leave spending and real GDP per capita (OECD 2026b; World Bank 2026a), and allow each country its own long-term trend.
+
+Table 1 summarizes the results. Raising public childcare spending from 0.5\% to 0.6\% of GDP is associated with a gap about 0.8 percentage points smaller (coefficient $-$7.925, SE 2.709). The estimate survives winsorizing, dropping any one country, excluding the pandemic years and adding next year's spending. It is not robust to removing the country-specific trends, which turns the coefficient to +1.032 (p = 0.713), so the finding concerns changes beyond each country's own path. Because budgets may also respond to rising maternal employment, we read it as a conditional association rather than proof of causation.
+
+The results also show who responds and where. The narrowing comes from mothers, whose employment rises with spending (5.314, p = 0.043), while fathers' employment does not change ($-$1.877, p = 0.274). The association is much larger in the European countries covered by the EU childcare targets than in the other OECD members, and it is strongest where spending is lowest: an extra 0.1\% of GDP goes with a gap about 1.2 points smaller at low spending but only 0.5 points smaller at high spending. We also compare higher- and lower-income countries.
+
+\begin{table}[H]
+\centering
+\caption{Summary of main results}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.605\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.266\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.130\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Specification} & \textbf{ECEC coefficient (SE)} & \textbf{N} \\
+\midrule
+\multicolumn{3}{l}{\textit{Panel A. Main estimate}} \\
+Preferred model: country and year effects, country trends, all controls & $-$7.925** (2.709) & 347 \\
+25th to 75th percentile of spending (0.367\% to 0.665\% of GDP) & Gap 2.4 pp smaller & 347 \\
+\multicolumn{3}{l}{\textit{Panel B. Robustness}} \\
+Without country-specific trends & 1.032 (2.800) & 347 \\
+All continuous variables winsorized at the 1st and 99th percentiles & $-$8.026** (2.753) & 347 \\
+Leave one country out (23 regressions) & $-$9.376 to $-$6.402, all p $<$ 0.05 & - \\
+Excluding 2020 and 2021 & $-$8.132** (2.342) & 312 \\
+Controlling for next year's spending & $-$7.485** (2.510) & 330 \\
+\multicolumn{3}{l}{\textit{Panel C. Who responds and where}} \\
+Outcome: mothers' employment rate & 5.314* (2.622) & 347 \\
+Outcome: fathers' employment rate & $-$1.877 (1.717) & 347 \\
+EU childcare-target group & $-$7.650** (2.871) & 309 \\
+Other OECD members & $-$1.702 (2.958) & 38 \\
+Implied slope at low spending (25th percentile) & $-$12.5 & 347 \\
+Implied slope at high spending (75th percentile) & $-$4.9 & 347 \\
+Higher-income countries & \colorbox{yellow}{[\_\_] ([\_\_])} & \colorbox{yellow}{[\_\_]} \\
+Lower-income countries & \colorbox{yellow}{[\_\_] ([\_\_])} & \colorbox{yellow}{[\_\_]} \\
+\multicolumn{3}{l}{\textit{Panel D. Alternative spending measure}} \\
+Real spending per child aged 0--5 (\$1,000, 2021 international dollars) & $-$0.379 (0.300) & 347 \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\setlength{\parindent}{0pt}\textit{Notes:} Each row reports the coefficient on prior-year public ECEC spending (\% of GDP unless stated) from the Prais-Winsten model with panel-corrected standard errors, a common AR(1) process, country and year fixed effects, country-specific linear trends and all controls, changing only the element named in the row. Standard errors in parentheses. ** p $<$ 0.01, * p $<$ 0.05. The implied slopes come from the model with a squared spending term. Higher- and lower-income groups split countries at the median of average real GDP per capita. Source: Authors' calculations; see Tables 4 to 7 and Section 4.\par}
+\end{table}
+
+Our design follows the closest study, Fluchtmann, van Veen, and Adema (2023), an OECD working paper that uses the same OECD sources, one-year lags, two-way fixed effects with country trends and panel-corrected standard errors to relate family policy and parents' employment to fertility. We turn their question around and ask whether the same childcare spending narrows the employment gap between parents, which yields four contributions. First, we study the parental rather than the gender employment gap. Earlier cross-country studies compare working-age women with men or model female participation alone (Thevenon 2016; Olivetti and Petrongolo 2017); we compare mothers and fathers of children under six and estimate how each parent responds. Second, we measure childcare both as a share of GDP, which captures national budgetary effort, and as real spending per child, which captures resources reaching families. Third, we show where the association is strongest, by spending level, EU policy regime and national income. Fourth, following FVA (2023) and Kleven et al. (2024), we show how much the estimate depends on country-specific trends.
+
+The remainder of the paper is organized as follows. Section 2 reviews the literature and Section 3 describes the data. Section 4 presents the econometric model, results and robustness checks, and Section 5 concludes with policy implications and directions for future research.
+
+\section{Literature Review}
+
+\subsection{Children and the gender employment gap}
+
+The starting point for this literature is the finding that parenthood, more than gender as such, now accounts for most of the remaining difference between men's and women's labour market outcomes. Kleven, Landais, and Søgaard (2019) follow Danish parents in administrative registers for many years around the first birth and, using an event-study design, find that children create a long-run gender gap in earnings of around 20 percent, driven by participation, hours of work and wage rates [KLS (2019), p. 181]. The result locates the creation of gender gaps in households with young children. If the penalty works partly through who looks after the child, the price and availability of non-parental care is a natural policy lever, and an outcome defined for parents of children under six, as ours is, should respond more than an economy-wide gap.
+
+Kleven et al. (2024) ask whether the expansion of family policy has in fact reduced that penalty. Using Austrian administrative data covering more than half a century, they identify the causal effect of every parental leave and childcare reform since the 1950s and conclude that these very large expansions have had virtually no impact on gender convergence [Kleven et al. (2024), p. 110]. This is the most important counterpoint to our hypothesis. It warns that a negative association between spending and the gap in a cross-country panel may reflect national trajectories rather than policy, which is why we report the specification without country-specific trends alongside the preferred one.
+
+\subsection{Evidence from European childcare reforms}
+
+A large quasi-experimental literature studies European childcare reforms directly. Bauernschuster and Schlotter (2015) use the day-of-birth cut-offs in West Germany's 1996 legal claim to a kindergarten place, with instrumental-variable estimates from the German Socio-Economic Panel and difference-in-differences estimates from the German Microcensus, and find positive effects of public childcare on maternal employment [Bauernschuster and Schlotter (2015), p. 1]. Müller and Wrohlich (2020) match the Microcensus to county data on places for children under three and find that a one-percentage-point increase in childcare slots raises mothers' labour market participation by 0.2 percentage points, mainly through part-time jobs with relatively long hours [Müller and Wrohlich (2020), p. 1]. Their result shows that the effect of an additional unit of provision is modest even where provision was clearly constrained.
+
+Evidence from Norway and Italy points the same way, with differences by parent. Andresen and Havnes (2019) use the staggered municipal rollout of a 2002 Norwegian reform as an instrument for toddler childcare use in administrative register data, and find that cohabiting mothers move towards full-time employment while fathers' labour supply does not respond [Andresen and Havnes (2019), p. 1]. Carta and Rizzica (2018) exploit eligibility cut-offs in an Italian reform that allowed two-year-olds early entry into subsidized kindergarten and find higher maternal participation and a lower reservation wage among unemployed mothers, with no effect on children's test scores [Carta and Rizzica (2018), p. 79]. The Norwegian result for fathers predicts that any narrowing of the parental employment gap should come through mothers, which we test with separate regressions for each parent.
+
+\subsection{Evidence from North America and beyond}
+
+Canada offers the best-known natural experiment outside Europe. In 1997 Quebec began offering regulated childcare at five dollars a day, and no reform of similar size reached preschool children in the other provinces. Haeck, Lefebvre, and Merrigan (2015) evaluate the program over more than ten years with Statistics Canada's National Longitudinal Survey of Children and Youth and multiple pre- and post-reform periods. They find large and lasting increases in childcare attendance among children aged one to four, and for mothers of five-year-olds they find that full-day kindergarten alone did not raise labour force participation or weeks worked, while kindergarten combined with low-fee daycare did, with lasting effects [HLM (2015), p. 137]. The Quebec evidence is closest to our population of partnered parents and suggests that employment responds when care covers the whole preschool age range, which total ECEC spending captures. Canada contributes a single country-year to our panel, so this evidence complements our estimates rather than overlapping them.
+
+Evidence from the United States, Latin America and Japan shows how much the response depends on who would otherwise care for the child. Fitzpatrick (2012) uses children's eligibility for public kindergarten in a regression-discontinuity instrumental-variables design and finds that enrolment raises employment only among single mothers with no other young children [Fitzpatrick (2012), p. 583]. Martínez and Perticará (2017) randomly offer places in a free public afterschool program for children aged 6 to 13 in Chile, one of our sample countries, and find higher maternal employment and participation as well as more use of free daycare for younger siblings [Martínez and Perticará (2017), p. 127]. In Japan, Asai, Kambayashi, and Yamaguchi (2015) build a prefecture panel from the 1990 to 2010 censuses and find that childcare availability is uncorrelated with maternal employment once prefecture fixed effects are controlled, because households replaced care by grandparents with accredited childcare [AKY (2015), p. 172]. Their result parallels our own: conditioning on fixed regional or national differences removes much of the raw association.
+
+\subsection{Syntheses, cross-country panels and paid leave}
+
+Two syntheses translate these studies into magnitudes. Morrissey (2017) reviews research on the cost and availability of childcare and concludes that a 10 percent reduction in its price raises maternal employment by between 0.25 and 11 percent, most likely by 0.5 to 2.5 percent [Morrissey (2017), p. 1]. Akgunduz and Plantenga (2018) explain variation in published participation elasticities with a meta-regression and find that they have become smaller over time and are smaller in countries with high rates of part-time work and with very high or very low female participation [Akgunduz and Plantenga (2018), p. 118]. Together with the contrast between Quebec and Japan, this implies that the response to public childcare spending should differ across national labour markets, which motivates our comparisons of the EU childcare-target group with the other OECD members and of higher- with lower-income countries.
+
+Closer to our design are studies that use country-level panels. Olivetti and Petrongolo (2017) argue that leave preserves job attachment but may erode work experience and raise employers' costs, while childcare spending lowers the cost of working when children are young. Their panel regressions with country and year effects cover 30 OECD countries between 1970 and 2014, using the OECD Family Database and Social Expenditure Database, and spending on early childhood education and care as a share of GDP has a coefficient of $-$1.587 (SE 0.564) for the male-minus-female employment gap among adults aged 25--54 [Olivetti and Petrongolo (2017), p. 219]. They conclude that early childhood spending is the policy with the strongest evidence for reducing gender disparities [Olivetti and Petrongolo (2017), p. 228]. Thevenon (2016) uses data for 18 OECD countries from 1980 to 2007 and finds that expanded childcare coverage raises female participation, more so where overall support for working mothers is higher [Thevenon (2016), p. 471]. These papers are the direct precedent for our use of SOCX spending as a share of GDP, but both study women of all ages rather than parents of young children.
+
+FVA (2023), the OECD working paper closest to our design, apply the same estimation approach to fertility in 26 OECD countries from 2002 to 2019, using two-way fixed-effects models with regressors lagged one year and a linear trend for each country [FVA (2023), p. 14], with heteroskedasticity- and panel-corrected standard errors [FVA (2023), p. 15]. Public ECEC spending per child is positively associated with total fertility rates [FVA (2023), p. 18], although the association is strong before 2008 and loses significance afterwards [FVA (2023), p. 8], and the coefficient on women's employment is more than twice that on men's [FVA (2023), p. 20]. Dropping the country-specific trends changes several coefficients and sharply lowers the explained variation, which they read as evidence that the trends capture real national dynamics while conceding that they may absorb some policy variation [FVA (2023), p. 16]. Although not peer-reviewed, the paper is our methodological template, and its trend sensitivity anticipates the sign change we find without trends.
+
+Paid leave enters our model as a control with an ambiguous expected sign. Del Rey, Kyriacou, and Silva (2021) model leave as lowering the time cost of market work for employed mothers but also lowering women's earnings, and in a panel of 159 countries observed in 1994, 2004 and 2011 they find an inverted U-shaped relationship between maternity leave duration and female participation, with participation falling beyond about 30 weeks [DKS (2021), p. 803]. On the fathers' side, Patnaik (2019) studies the 2006 Quebec Parental Insurance Plan, which raised benefits and reserved five weeks of leave for fathers, and uses Canadian survey data to show that fathers' participation in leave rose by 250 percent [Patnaik (2019), p. 1009]. These findings explain why we control for mothers' and fathers' leave separately and do not sign the mother-leave coefficient in advance, since many country-years in our sample give mothers far more than 30 weeks.
+
+Taken together, this literature leaves a gap that our paper addresses. The cross-country studies measure gender gaps, comparing working-age women with working-age men or modelling female participation alone, and treat public childcare as a policy for women's employment. The quasi-experimental studies focus on parents, but each covers one reform in one country or province, and the results from Norway, the United States and Japan show that fathers, single and partnered mothers, and different kinds of household respond differently to the same expansion. We therefore measure the employment gap between mothers and fathers of young children across OECD countries in Europe and the Americas, and estimate each parent's response separately. We also measure public childcare both as a share of GDP, as Olivetti and Petrongolo (2017) do, and per child, as FVA (2023) do. Table 2 summarizes the studies discussed in this section.
+
+\needspace{0.35\textheight}
+{\small\singlespacing
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.243\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.260\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.237\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.260\linewidth-2\tabcolsep\relax}}
+\caption{Evidence on childcare, family policies and parents' employment}\\
+\toprule
+\textbf{Study} & \textbf{Data} & \textbf{Policy instrument} & \textbf{Main finding} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\footnotesize\textit{Table \thetable{} continued}}\\
+\toprule
+\textbf{Study} & \textbf{Data} & \textbf{Policy instrument} & \textbf{Main finding} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Fitzpatrick (2012) & US data; kindergarten eligibility cut-offs & Public kindergarten enrolment & Employment rises only for single mothers with no younger children \\
+Bauernschuster and Schlotter (2015) & German Socio-Economic Panel; German Microcensus & Legal claim to a kindergarten place, West Germany, 1996 & Positive effect on maternal employment \\
+Asai, Kambayashi, and Yamaguchi (2015) & Japanese census prefecture panel, 1990--2010 & Childcare availability & No effect with prefecture fixed effects; care shifts from grandparents \\
+Haeck, Lefebvre, and Merrigan (2015) & Canadian NLSCY; Quebec reform, ten years & Quebec \$5-a-day childcare with full-day kindergarten & Lasting rise in maternal participation when both are offered \\
+Thevenon (2016) & Country-level data, 18 OECD countries, 1980--2007 & Childcare coverage and other work-family policies & Higher female participation, larger where overall support is higher \\
+Morrissey (2017) & Review of empirical studies & Childcare prices and availability & 10\% lower price: maternal employment up about 0.5--2.5\% \\
+Olivetti and Petrongolo (2017) & OECD Family Database and SOCX, 30 countries, 1970--2014 & ECEC spending (\% of GDP); paid leave & ECEC spending: $-$1.587 on the male-minus-female employment gap \\
+Martínez and Perticará (2017) & Randomized trial, Chile & Free afterschool care for children aged 6--13 & Higher maternal employment and participation \\
+Akgunduz and Plantenga (2018) & Published elasticity estimates & Childcare prices & Elasticities smaller over time and where part-time work is common \\
+Carta and Rizzica (2018) & Italian Labour Force Survey; INVALSI tests & Early kindergarten entry at age two & Higher maternal participation; no effect on test scores \\
+Andresen and Havnes (2019) & Norwegian administrative registers & Toddler childcare expansion after 2002 & Cohabiting mothers move towards full time; no effect for fathers \\
+Kleven, Landais, and Søgaard (2019) & Danish administrative registers & First birth (child penalty) & Long-run gender earnings gap of about 20\% \\
+Müller and Wrohlich (2020) & German Microcensus with county childcare data & Childcare slots for children under three & +1 pp in slots: +0.2 pp maternal participation \\
+Kleven et al. (2024) & Austrian administrative data, 1950s onward & All leave and childcare reforms & Virtually no effect on gender convergence \\
+\end{longtable}}
+{\footnotesize\singlespacing\noindent \textit{Notes:} Studies are listed by publication year. Each entry reports the data, policy variation and main result discussed in Section 2; page references appear in the text. See the Bibliography for full citations.\par}
+\bigskip
+
+\section{Data}
+
+\subsection{Data sources and sample}
+
+We construct an unbalanced panel of 477 country-year observations for 26 OECD countries from 2000 to 2024. The outcome comes from the ILOSTAT employment-to-population series by sex, household type, and presence of children for adults aged 25--54 (International Labour Organization 2026). Public spending on early childhood education and care (ECEC) and on maternity and parental leave comes from OECD Social Expenditure Database programmes TP521 and TP512 (OECD 2026a). Paid leave durations come from OECD Family Database indicator PF2.5 (OECD 2026b). Real GDP per capita comes from the World Bank's World Development Indicators (World Bank 2026a).
+
+We merge the sources by country and calendar year. Lags are constructed within each source series before merging, so a lag refers to the preceding calendar year even when the merged employment panel has gaps. Public leave spending enters contemporaneously.
+
+The main regression uses 347 complete country-year observations for 23 countries from 2001 to 2023, listed by country in Appendix Table A1. Twelve of the 38 OECD countries have no matching parental employment records in our ILOSTAT extract. Costa Rica, Mexico, and the United States appear in the merged panel but lack matched public leave spending. Missing values in the required variables also exclude observations in other years.\footnote{The 12 countries are Australia, Denmark, Finland, Iceland, Israel, Japan, Korea, New Zealand, Norway, the Slovak Republic, Sweden, and Switzerland.}
+
+\subsection{Variable construction and units}
+
+GENDER\_GAP is the fathers' employment rate minus the mothers' employment rate, measured in percentage points. The age and household restrictions focus the analysis on parents likely to face early childcare decisions. ECEC\_SPENDING is prior-year public ECEC spending as a percentage of GDP. The levels specification retains the six estimation observations with zero recorded ECEC spending, and its coefficient reads directly in percentage points of the employment gap.
+
+FATHER\_LEAVE and MOTHER\_LEAVE measure prior-year paid leave entitlements in weeks. When the OECD workbook reports two durations in one cell, we use the lower value (OECD 2026b). GDP\_PER\_CAPITA is prior-year real GDP per capita in thousands of constant 2015 US dollars (World Bank 2026a). LEAVE\_SPENDING is current-year public expenditure on maternity and parental leave as a percentage of GDP (OECD 2026a). All four controls enter in levels.
+
+\subsection{Descriptive statistics}
+
+Table 3 reports descriptive statistics for 2019 for the 23 countries in the merged panel with observed prior-year ECEC spending. Public leave spending is available for 20 of these countries. In that year the gap averages 29.4 percentage points and ranges from 9.3 to 58.6, while prior-year ECEC spending averages 0.59\% of GDP and ranges from 0.32\% to 1.29\%.
+
+\begin{table}[H]
+\centering
+\caption{Summary statistics for 2019: mean, standard deviation, minimum, maximum, and N}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.435\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.113\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.113\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.113\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.113\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.113\linewidth-2\tabcolsep\relax}}
+\toprule
+ & Mean & SD & Min & Max & N \\
+\midrule
+\multicolumn{6}{l}{\textit{Outcome}} \\
+Parental employment gap (pp) & 29.404 & 15.022 & 9.281 & 58.573 & 23 \\
+\multicolumn{6}{l}{\textit{Main explanatory variable}} \\
+Prior-year public ECEC spending (\% of GDP) & 0.589 & 0.223 & 0.316 & 1.291 & 23 \\
+\multicolumn{6}{l}{\textit{Controls}} \\
+Prior-year paid leave for fathers (weeks) & 5.076 & 7.758 & 0.000 & 28.600 & 23 \\
+Prior-year paid leave for mothers (weeks) & 56.070 & 54.267 & 0.000 & 216.000 & 23 \\
+Prior-year real GDP per capita (\$1,000s, 2015) & 28.979 & 17.798 & 6.354 & 74.029 & 23 \\
+Public leave spending (\% of GDP) & 0.373 & 0.302 & 0.021 & 1.207 & 20 \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\setlength{\parindent}{0pt}\textit{Notes:} The 2019 sample keeps observations with non-missing lagged public ECEC spending. Statistics use the available observations for each variable among the 23 countries with prior-year ECEC spending data in 2019. Source: Authors' calculations from the datasets cited in section 3.1.\par}
+\end{table}
+
+Figure 3 plots GENDER\_GAP against each explanatory variable for the 347 country-years in the estimation sample. The gap is smaller where prior-year ECEC spending is higher, wider where mothers' leave is longer and smaller where fathers' leave is longer, as Section 3.4 leads us to expect. It also falls with GDP per capita and rises with public leave spending, two variables we do not sign in advance. These pooled slopes mix differences between countries with changes within countries, so they are steeper than the conditional estimates in Section 4.
+
+\begin{figure}[H]
+\centering
+\caption{The parental employment gap and each explanatory variable}
+\includegraphics[width=1.00\linewidth]{figures/stata_relationships_levels_261211.png}
+\par\vspace{4pt}{\footnotesize\setlength{\parindent}{0pt}\textit{Notes:} Each panel plots GENDER\_GAP against one explanatory variable for the 347 country-years in the estimation sample (23 OECD countries, 2001--2023). Lines are unadjusted linear fits, not the regression estimates reported in Section 4. Source: Authors' calculations from International Labour Organization (2026), OECD (2026a, 2026b) and World Bank (2026a).\par}
+\end{figure}
+
+Figure 4 plots the distribution of prior-year public ECEC spending for the same 347 country-years. The distribution is right-skewed, with most observations below 0.7\% of GDP and a thin tail reaching 1.3\%. Six country-years record no spending, and the median of 0.498\% of GDP sits below the mean of 0.538\%.
+
+\begin{figure}[H]
+\centering
+\caption{Distribution of prior-year public ECEC spending}
+\includegraphics[width=0.87\linewidth]{figures/stata_hist_spending_levels_261129.png}
+\par\vspace{4pt}{\footnotesize\setlength{\parindent}{0pt}\textit{Notes:} The figure covers 23 OECD countries from 2001 to 2023. The curve is a normal density with the sample mean and standard deviation. Source: Authors' calculations from OECD (2026a), using the complete-case sample in Section 3.1.\par}
+\end{figure}
+
+\subsection{Expected signs and economic reasoning}
+
+Childcare fees reduce the financial return to paid work, and limited places or hours can make employment difficult. Borowsky et al. (2022) model how childcare subsidies can lower families' costs and increase mothers' employment. We expect the parental employment gap to narrow if additional public funding improves access for constrained families. We do not sign the coefficient on leave spending in advance. Paid leave can help parents maintain their attachment to employment, while longer leave may delay their return to work. Our spending measure does not separate these channels, so its expected effect on the gap is ambiguous. Longer mother-only leave may widen the gap, while father-specific leave may narrow it. Higher GDP per capita could go either way, so we treat its sign as an empirical question.
+
+\subsection{Data limitations}
+
+The analysis covers adults aged 25--54 living in couples with children under six. Missing employment and spending records reduce country coverage and leave some countries with shorter time series, so the panel provides uneven information for estimating country-specific trends. Spending as a percentage of GDP measures the size of the public commitment relative to the economy, but the ratio can rise when GDP falls even if real spending stays constant, so Section 4.6 also reports a measure based on real spending per child.
+
+\section{Empirical Results and Discussion}
+
+\subsection{Econometric method}
+
+The estimation sample has 347 country-year observations for 23 countries between 2001 and 2023, an average of 15.1 per country. We estimate every model in this section by Prais-Winsten regression with panel-corrected standard errors, with country-specific error variances and a common AR(1) process. A modified Wald test rejects equal error variances across the 23 countries (chi-squared of 6,741 with 23 degrees of freedom, p $<$ 0.001). Wooldridge's test rejects the null of no first-order autocorrelation (F(1, 21) = 7.42, p = 0.013). The preferred specification includes country fixed effects, year fixed effects, and a separate linear trend for every country, centred on 2010. A joint test rejects the null that all 22 year effects are zero (F(22, 276) = 1.64, p = 0.038), and another rejects the null that all 21 estimated country trends are zero (F(21, 276) = 6.79, p $<$ 0.001).
+
+\subsection{Specification and equation}
+
+\begin{equation}
+\begin{split}
+\mathit{Gap}_{i,t} = {} & \beta_0 + \beta_1\,\mathit{Childcare}_{i,t-1} + \beta_2\,\mathit{FatherWeeks}_{i,t-1} + \beta_3\,\mathit{MotherWeeks}_{i,t-1} \\
+& + \beta_4\,\mathit{GDPpc}_{i,t-1} + \beta_5\,\mathit{LeaveSpend}_{i,t} \\
+& + \sum_{j=2}^{23} \gamma_j\,\mathit{Country}_{ij} + \sum_{s=2}^{22} \delta_s\,\mathit{Year}_{ts} + \sum_{j \in J} \theta_j\,\mathit{Country}_{ij}\,(t-2010) + \varepsilon_{i,t}
+\end{split}
+\end{equation}
+
+In equation (1), i indexes countries and t indexes years. The variables are those defined in Section 3.2: Gap is measured in percentage points, Childcare and LeaveSpend are shares of GDP, FatherWeeks and MotherWeeks are in weeks, and GDPpc is in thousands of 2015 US dollars, with every regressor except LeaveSpend measured in the prior year. Year dummies span 2002 to 2022, with 2001 as the reference year and 2023 dropped for collinearity, and the trend terms give 22 country-specific slopes centred on 2010.
+
+\subsection{Main results}
+
+Table 4 reports the main estimates. In the preferred specification in column (1), the coefficient on prior-year ECEC spending is $-$7.925 with a panel-corrected standard error of 2.709 (p = 0.003). In plain terms, raising public childcare spending from 0.5\% to 0.6\% of GDP is associated with a parental employment gap about 0.8 percentage points smaller. Equivalently, moving from the 25th to the 75th percentile of spending in the estimation sample, from 0.367\% to 0.665\% of GDP, is associated with a gap about 2.4 percentage points smaller ($-$7.925 $\times$ 0.298).
+
+\begin{table}[H]
+\centering
+\caption{Main PCSE estimates with country effects, year effects, and country-specific trends}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.559\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.220\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.220\linewidth-2\tabcolsep\relax}}
+\toprule
+ & (1) & (2) \\
+\midrule
+\multicolumn{3}{l}{\textit{Dep. Var.: Parental employment gap (pp)}} \\
+Prior-year public ECEC spending (\% of GDP) & $-$7.925** & 1.032 \\
+ & (2.709) & (2.800) \\
+Prior-year paid leave for fathers (weeks) & 0.055 & $-$0.033 \\
+ & (0.030) & (0.032) \\
+Prior-year paid leave for mothers (weeks) & 0.030** & 0.031** \\
+ & (0.011) & (0.012) \\
+Prior-year real GDP per capita (\$1,000s) & 0.145 & 0.001 \\
+ & (0.089) & (0.084) \\
+Public leave spending (\% of GDP) & $-$4.690* & $-$5.398* \\
+ & (2.208) & (2.334) \\
+R-squared & 0.951 & 0.911 \\
+N & 347 & 347 \\
+\midrule
+Country fixed effects & \checkmark{} & \checkmark{} \\
+Year fixed effects & \checkmark{} & \checkmark{} \\
+Country-specific linear trends & \checkmark{} &  \\
+\midrule
+IQR of ECEC spending & 0.298 & 0.298 \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\setlength{\parindent}{0pt}\textit{Notes:} Standard errors in parentheses. ** p $<$ 0.01, * p $<$ 0.05. Column (1) is the preferred specification with country-specific linear trends; column (2) drops the trends and keeps both sets of fixed effects. All columns include the controls shown. IQR is the difference between the 75th and 25th percentiles of prior-year ECEC spending in the estimation sample. The winsorized repeat of column (1) appears in Table 7. Source: Authors' calculations from the datasets cited in Section 3.1.\par}
+\end{table}
+
+One more week of prior mother-specific paid leave is associated with a 0.030-percentage-point wider gap (SE 0.011, p = 0.009). Father-specific leave carries a positive coefficient that misses the 5\% cutoff (0.055, SE 0.030, p = 0.064). Public leave spending carries a negative coefficient ($-$4.690, SE 2.208, p = 0.034).
+
+Column (2) drops the country-specific trends and keeps both sets of fixed effects. The childcare coefficient flips sign to +1.032 (SE 2.800, p = 0.713). The preferred estimate therefore rests on letting each national gap follow its own linear path.
+
+Figure 5 illustrates the main result. Each axis is the residual from regressing the winsorized gap or winsorized spending on the controls, country and year effects and country trends. The fitted line slopes downward, with a coefficient of $-$9.663 (SE 2.659).
+
+\begin{figure}[H]
+\centering
+\caption{Prior-year ECEC spending and the employment gap after adjustment for the other model terms}
+\includegraphics[width=0.87\linewidth]{figures/stata_adjusted_scatter_levels_261129.png}
+\par\vspace{4pt}{\footnotesize\setlength{\parindent}{0pt}\textit{Notes:} Both axes are residuals from regressions on the paid leave controls, GDP per capita, public leave spending, country and year fixed effects and country-specific linear trends, using variables winsorized at the 1st and 99th percentiles (347 country-years). The line is an ordinary least squares fit with slope $-$9.663 (SE 2.659), which differs from Table 4 because it uses winsorized data and does not model AR(1) errors. Source: Authors' calculations from the datasets cited in Section 3.1.\par}
+\end{figure}
+
+\subsection{Diagnostics and robustness}
+
+Table 5 reports the build-up regressions. The childcare coefficient moves within a band from $-$9.118 to $-$7.869 as controls enter. It is stable under winsorization, moving from $-$7.925 (SE 2.709) to $-$8.026 (SE 2.753). We prefer the unwinsorized model because winsorizing barely changes the estimate or the fit.
+
+\begin{table}[H]
+\centering
+\caption{Build-up regressions, one variable added at a time}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.322\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.113\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.113\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.113\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.113\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.113\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.113\linewidth-2\tabcolsep\relax}}
+\toprule
+ & (1) & (2) & (3) & (4) & (5) & (6) \\
+\midrule
+\multicolumn{7}{l}{\textit{Dep. Var.: Parental employment gap (pp)}} \\
+ECEC spending (\% of GDP) & $-$7.899** & $-$9.072** & $-$9.118** & $-$7.869** & $-$7.925** & $-$8.026** \\
+ & (2.820) & (2.842) & (2.782) & (2.876) & (2.709) & (2.753) \\
+Father leave (weeks) &  & 0.087** & 0.060* & 0.054 & 0.055 & 0.054 \\
+ &  & (0.028) & (0.029) & (0.030) & (0.030) & (0.030) \\
+Mother leave (weeks) &  &  & 0.030** & 0.031** & 0.030** & 0.031** \\
+ &  &  & (0.011) & (0.011) & (0.011) & (0.011) \\
+GDP per capita (\$1,000s) &  &  &  & 0.163 & 0.145 & 0.198* \\
+ &  &  &  & (0.090) & (0.089) & (0.087) \\
+Leave spending (\% of GDP) &  &  &  &  & $-$4.690* & $-$3.139 \\
+ &  &  &  &  & (2.208) & (2.647) \\
+N & 347 & 347 & 347 & 347 & 347 & 347 \\
+\midrule
+Country fixed effects & \checkmark{} & \checkmark{} & \checkmark{} & \checkmark{} & \checkmark{} & \checkmark{} \\
+Year fixed effects & \checkmark{} & \checkmark{} & \checkmark{} & \checkmark{} & \checkmark{} & \checkmark{} \\
+Country-specific trends & \checkmark{} & \checkmark{} & \checkmark{} & \checkmark{} & \checkmark{} & \checkmark{} \\
+Winsorized variables &  &  &  &  &  & \checkmark{} \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\setlength{\parindent}{0pt}\textit{Notes:} Columns (1)-(5) add one control at a time to the same 347-observation sample, and column (6) repeats the full model with all continuous variables winsorized at the 1st and 99th percentiles. Standard errors in parentheses. ** p $<$ 0.01, * p $<$ 0.05. Source: Authors' calculations from the datasets cited in Section 3.1.\par}
+\end{table}
+
+Table 6 reports the full sample alongside the split by the Barcelona targets (Council of the European Union 2022). Countries in the EU childcare-target group give $-$7.650 (SE 2.871, p = 0.008) on 309 country-years. The remaining OECD members contribute only 38 observations and give an imprecise $-$1.702 (SE 2.958, p = 0.565).
+
+\begin{table}[H]
+\centering
+\caption{Full sample, EU childcare-target group, and other OECD members}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.390\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.203\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.203\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.203\linewidth-2\tabcolsep\relax}}
+\toprule
+ & (1) & (2) & (3) \\
+\midrule
+ & All countries & EU childcare-target group & Other OECD members \\
+\multicolumn{4}{l}{\textit{Dep. Var.: Parental employment gap (pp)}} \\
+Prior-year public ECEC spending (\% of GDP) & $-$7.925** & $-$7.650** & $-$1.702 \\
+ & (2.709) & (2.871) & (2.958) \\
+N & 347 & 309 & 38 \\
+\midrule
+Controls & \checkmark{} & \checkmark{} & \checkmark{} \\
+Country and year fixed effects & \checkmark{} & \checkmark{} & \checkmark{} \\
+Country-specific linear trends & \checkmark{} & \checkmark{} & \checkmark{} \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\setlength{\parindent}{0pt}\textit{Notes:} Standard errors in parentheses. ** p $<$ 0.01, * p $<$ 0.05. The other-OECD estimate is imprecise and is descriptive only. The full-sample column repeats column (1) of Table 4. All three columns include country and year fixed effects and country-specific linear trends. Source: Authors' calculations from the datasets cited in Section 3.1.\par}
+\end{table}
+
+Figure 6 plots the childcare coefficient from each column of Table 5. Across all 23 leave-one-country-out regressions the coefficient stays negative and significant at the 5\% level, between $-$9.376 and $-$6.402, and dropping 2020 and 2021 ($-$8.132) or ending the sample in 2019 ($-$8.119) changes it little. Adding next year's spending to test for reverse timing leaves the prior-year estimate at $-$7.485 (p = 0.003) on 330 country-years, while next-year spending is insignificant ($-$2.078, p = 0.409). Neither the pandemic, any single country nor reverse timing drives the result.
+
+\begin{figure}[H]
+\centering
+\caption{The childcare coefficient as controls are added}
+\includegraphics[width=0.87\linewidth]{figures/stata_buildup_graph_levels_261129.png}
+\par\vspace{4pt}{\footnotesize\setlength{\parindent}{0pt}\textit{Notes:} Bars show the coefficient on prior-year public ECEC spending (\% of GDP) from the PCSE AR(1) models in Table 5, adding one control at a time, with the fully winsorized repeat in the last bar. Every model includes country and year fixed effects and country-specific linear trends. The vertical axis starts at $-$7.6 so that the differences are visible. Source: Authors' calculations from the datasets cited in Section 3.1.\par}
+\end{figure}
+
+Heterogeneity by spending and income level. Adding a squared spending term gives a linear coefficient of $-$21.737 (SE 6.572) and a positive squared term of 12.628 (SE 4.885, p = 0.010), so the implied slope is about $-$12.5 at the 25th percentile of spending (0.367\% of GDP), $-$4.9 at the 75th percentile (0.665\%) and zero near 0.86\%. An extra 0.1\% of GDP is therefore associated with a gap about 1.2 percentage points smaller in low-spending country-years but only 0.5 points smaller in high-spending ones, consistent with diminishing returns once a basic network of places exists. Most country-years lie below the turning point, so we keep the linear model. We also split the 23 countries at the median of their average real GDP per capita. The ten higher-income countries have an average gap of 24.1 percentage points and spend 0.62\% of GDP, against 37.9 points and 0.46\% for the thirteen lower-income countries. Within these groups, the childcare coefficient is \colorbox{yellow}{[\_\_] (SE [\_\_])} in higher-income countries and \colorbox{yellow}{[\_\_] (SE [\_\_])} in lower-income countries. \colorbox{yellow}{[One sentence comparing the two estimates after the levels chain is rerun.]}
+
+\begin{table}[H]
+\centering
+\caption{Full-sample winsorized repeat at the 1st and 99th percentiles}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.559\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.220\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.220\linewidth-2\tabcolsep\relax}}
+\toprule
+ & (1) & (2) \\
+\midrule
+ & Observed data & Winsorized at 1/99 \\
+\multicolumn{3}{l}{\textit{Dep. Var.: Parental employment gap (pp)}} \\
+Prior-year public ECEC spending (\% of GDP) & $-$7.925** & $-$8.026** \\
+ & (2.709) & (2.753) \\
+Prior-year paid leave for fathers (weeks) & 0.055 & 0.054 \\
+ & (0.030) & (0.030) \\
+Prior-year paid leave for mothers (weeks) & 0.030** & 0.031** \\
+ & (0.011) & (0.011) \\
+Prior-year real GDP per capita (\$1,000s) & 0.145 & 0.198* \\
+ & (0.089) & (0.087) \\
+Public leave spending (\% of GDP) & $-$4.690* & $-$3.139 \\
+ & (2.208) & (2.647) \\
+R-squared & 0.951 & 0.951 \\
+N & 347 & 347 \\
+\midrule
+Country and year fixed effects & \checkmark{} & \checkmark{} \\
+Country-specific linear trends & \checkmark{} & \checkmark{} \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\setlength{\parindent}{0pt}\textit{Notes:} Standard errors in parentheses. ** p $<$ 0.01, * p $<$ 0.05. Column (1) uses the observed data and column (2) winsorizes every continuous variable at the 1st and 99th percentiles. Both models include country and year fixed effects and country-specific linear trends. Source: Authors' calculations from the datasets cited in Section 3.1.\par}
+\end{table}
+
+Estimating the model separately on mothers' and fathers' employment rates shows where the narrowing comes from. The coefficient on prior-year spending is +5.314 (SE 2.622, p = 0.043) for mothers' employment and $-$1.877 (SE 1.717, p = 0.274) for fathers'. Mothers drive the narrowing.
+
+\subsection{Discussion}
+
+Table 8 places our estimates beside the two closest cross-national studies, as FVA (2023) do. Our negative ECEC sign matches Olivetti and Petrongolo (2017) and mirrors the positive fertility association in FVA (2023). Longer mothers' leave carries the same positive sign as in their paper, meaning a wider gap here.
+
+\begin{table}[H]
+\centering
+\caption{Comparison with the closest cross-national studies}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.288\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.237\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.237\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.237\linewidth-2\tabcolsep\relax}}
+\toprule
+ & Olivetti and Petrongolo (2017) & FVA (2023) & This paper \\
+\midrule
+Dependent variable & Male-minus-female employment rate, ages 25--54 & LN (total fertility rate) & Fathers' minus mothers' employment rate, parents of children under six \\
+Period & 1970--2014 & 2002--2019 & 2001--2023 \\
+Countries & 30 & 26 & 23 \\
+Observations & - & 464 & 347 \\
+Method & Country and year fixed effects & Two-way fixed effects, country trends, panel-corrected SEs & Two-way fixed effects, country trends, PCSE with AR(1) \\
+ECEC spending measure & \% of GDP & USD PPP per child aged 0--5 & \% of GDP; real \$ per child \\
+\midrule
+Public ECEC spending & - *** & + *** & - ** \\
+Paid leave for mothers & n.s. & + ** & + ** \\
+Paid leave for fathers & - & n.s. & n.s. \\
+Public leave spending & - & + *** & - * \\
+GDP per capita & - & n.s. & n.s. \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\setlength{\parindent}{0pt}\textit{Notes:} Entries give the sign and significance of the coefficient on each regressor in the preferred specification of each study, as reported in Olivetti and Petrongolo (2017), p. 219, FVA (2023), p. 18, and Table 4 of this paper. Signs refer to each study's own outcome: for the employment gaps a negative sign means a narrower gap, and for fertility a positive sign means higher fertility. Olivetti and Petrongolo (2017) report job-protected leave rather than paid leave for mothers. *** p $<$ 0.01, ** p $<$ 0.05 for the two other studies; for this paper ** p $<$ 0.01, * p $<$ 0.05. n.s.: not significant; -: not included in the specification we compare.\par}
+\end{table}
+
+The overall R-squared of 0.951 comes mostly from the country effects and trends; in the fixed-effects diagnostic version, the within R-squared is 0.672, about two-thirds of within-country variation. We consider the PCSE model with country trends appropriate for 23 countries with heteroskedastic and serially correlated errors, since there are too few countries for reliable cluster-robust inference [FVA (2023), p. 15]. Its weakness is identification: the trends cannot separate a policy effect from a break in a country's path that coincides with new spending.
+
+Two limitations remain. The SOCX spending share pools several kinds of spending. The design also cannot rule out that governments expand childcare where maternal employment is already rising. Better data would ease each limitation: harmonized measures of places, fees and enrolment would separate access from spending, and longer series for non-European members would make the comparison between policy regimes informative.
+
+\subsection{Share of GDP versus real spending per child}
+
+We use spending as a share of GDP as the main measure for three reasons. First, it measures national budgetary effort, so the coefficient describes what happens to the gap when a government devotes more of its economy to childcare, the margin on which budgets are set and on which Olivetti and Petrongolo (2017) estimate the same relationship. Second, SOCX reports the share directly and it is comparable across economies of different size and price level, whereas real spending per child combines the SOCX share, PPP GDP and the United Nations count of children aged 0--5 (OECD 2026a; World Bank 2026b; United Nations 2024) and inherits error from each. Third, real spending per child rises mechanically with national income, which GDP per capita and the country trends absorb, leaving less independent variation. The share has its own weakness, since it can rise in a recession with no change in real spending, so we also estimate the model in real dollars per child, the measure FVA (2023) use.
+
+Table 9 reports both measures in the same 347 country-years. With identical controls, fixed effects and country trends, an additional 1,000 international dollars per child is associated with a gap 0.379 percentage points smaller (SE 0.300, p = 0.206). Scaled by one standard deviation, the per-child estimate implies a gap 0.87 percentage points smaller, against 2.09 points for the share. The two measures agree in sign, and both associations vanish once the country trends are dropped. We therefore read the share estimate as the policy result and the per-child estimate as evidence that it is not an artefact of falling GDP, while the data cannot show whether dollars per child matter independently of national effort.
+
+\begin{table}[H]
+\centering
+\caption{Public ECEC spending as a share of GDP and in real dollars per child}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.351\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.162\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.162\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.162\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.162\linewidth-2\tabcolsep\relax}}
+\toprule
+ & (1) & (2) & (3) & (4) \\
+\midrule
+Spending measure & \% of GDP & \% of GDP & \$1,000 per child & \$1,000 per child \\
+\midrule
+\multicolumn{5}{l}{\textit{Dep. Var.: Parental employment gap (pp)}} \\
+Prior-year public ECEC spending & $-$7.925** & 1.032 & $-$0.379 & $-$0.062 \\
+ & (2.709) & (2.800) & (0.300) & (0.298) \\
+p-value & 0.003 & 0.713 & 0.206 & 0.835 \\
+Mean (SD) of spending measure & 0.538 (0.264) & 0.538 (0.264) & 3.896 (2.291) & 3.896 (2.291) \\
+Effect of a one-SD increase (pp) & $-$2.09 & 0.27 & $-$0.87 & $-$0.14 \\
+\midrule
+N & 347 & 347 & 347 & 347 \\
+Controls & \checkmark{} & \checkmark{} & \checkmark{} & \checkmark{} \\
+Country and year fixed effects & \checkmark{} & \checkmark{} & \checkmark{} & \checkmark{} \\
+Country-specific linear trends & \checkmark{} &  & \checkmark{} &  \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\setlength{\parindent}{0pt}\textit{Notes:} Standard errors in parentheses. ** p $<$ 0.01, * p $<$ 0.05. All columns are PCSE AR(1) regressions on the same 347 country-years with the controls of Table 4; columns (1) and (2) repeat Table 4. Spending per child is prior-year public ECEC spending in thousands of 2021 international dollars per child aged 0--5, computed as the SOCX share times PPP GDP divided by the population aged 0--5. One-SD effects multiply each coefficient by the standard deviation of its spending measure in the estimation sample. Source: Authors' calculations from OECD (2026a), World Bank (2026b) and United Nations (2024).\par}
+\end{table}
+
+\section{Conclusion}
+
+This paper asks whether higher public spending on early childhood education and care is associated with a smaller employment gap between fathers and mothers of young children. The economic argument is that public childcare lowers the price of non-parental care, which raises the return to paid work for the second earner, usually the mother, and so narrows the gap between parents. We test this hypothesis on an unbalanced panel of 347 country-years from 23 OECD countries between 2001 and 2023, relating the male-minus-female employment rate among parents of a child under six to prior-year public ECEC spending as a share of GDP.
+
+The results support the hypothesis in our preferred specification. With country and year fixed effects, country-specific linear trends, controls for both parents' paid leave, public leave spending and real GDP per capita, and standard errors that allow for heteroskedastic panels and first-order autocorrelation, the childcare coefficient is $-$7.925 (SE 2.709). An increase in spending of 0.1 percent of GDP, about a fifth of the sample mean, is associated with an employment gap about 0.8 percentage points smaller. The estimate is stable as controls are added, under winsorization, when any single country is dropped and when the pandemic years are excluded, and adding next-year spending leaves it negative and significant. Separate regressions place the change in mothers' employment rather than fathers'. The support is conditional, however. Without country-specific trends the coefficient is +1.032 and insignificant, so the evidence concerns movements away from each country's own trajectory rather than differences in spending levels between countries.
+
+These findings extend the existing literature from the gender gap to the parental gap. The direction matches the country-level evidence of Olivetti and Petrongolo (2017), and our coefficient is larger than theirs for the employment gap among all adults aged 25--54 [Olivetti and Petrongolo (2017), p. 219]. A larger response is what KLS (2019) would lead one to expect for parents of children under six, whose gap is wider and more directly tied to childcare. The mother-driven pattern, with no response for fathers, mirrors the register evidence of Andresen and Havnes (2019). The modest implied effect is in line with the small per-unit responses in Müller and Wrohlich (2020). The dependence on country trends is where our results meet Kleven et al. (2024) and FVA (2023): much of the raw association between spending and outcomes reflects national trajectories, and a policy signal appears only once those trajectories are modelled.
+
+The policy implications follow from this conditional reading. For governments, in particular EU members working toward the Barcelona targets (Council of the European Union 2022), the results suggest that sustained increases in public ECEC budgets accompany a narrower employment gap for parents of young children within a country's own path. Three cautions apply. First, the estimate is an association, and reverse causation from rising maternal employment to childcare budgets cannot be ruled out. Second, the main measure is a share of national output, so the result tells a government how much of its economy to devote to childcare rather than how much each child should receive; the per-child estimate has the same sign but is imprecise, and neither measure separates places, fees and quality. Third, our other-OECD group is too small to show whether the association holds outside Europe, although the Quebec evidence of HLM (2015) suggests that it does. The squared spending term also implies the largest gains where public childcare budgets are smallest, which matters most for the lower-income members of the OECD. Our estimates also associate longer mother-only leave with a wider gap, which suggests that childcare and leave policy should be designed together rather than as substitutes.
+
+The most direct next step is to estimate the before and after effects of specific reforms with a difference-in-differences design. Our panel spans discrete reforms, such as Germany's 2013 legal entitlement to a childcare place from age one. An event study would compare the parental gap in the years before and after each reform with the same years in countries not yet reforming, and the pre-reform years would show whether gaps were already narrowing, which speaks directly to reverse causation. Because reforms arrive in different years, the design should use estimators built for staggered timing rather than a single two-way fixed-effects coefficient (Callaway and Sant'Anna 2021; Goodman-Bacon 2021).
+
+Future research could strengthen these conclusions in three further ways. Harmonized measures of enrolment, places and fees would show which part of spending matters for parents' employment. Longer employment series for non-European OECD members, including the twelve countries missing from our ILOSTAT extract, would make the comparison between policy regimes informative. Finally, hours and earnings would capture the intensive-margin adjustment that Müller and Wrohlich (2020) and KLS (2019) identify as central to the child penalty.
+
+\clearpage
+\section*{Bibliography}
+\addcontentsline{toc}{section}{Bibliography}
+
+\begin{list}{}{\leftmargin=2em \itemindent=-2em \itemsep=4pt \parsep=0pt}
+\item Akgunduz, Yusuf Emre, and Janneke Plantenga. 2018. ``Child Care Prices and Maternal Employment: A Meta-Analysis.'' \textit{Journal of Economic Surveys} 32 (1): 118--33. \url{https://doi.org/10.1111/joes.12192}
+\item Andresen, Martin Eckhoff, and Tarjei Havnes. 2019. ``Child Care, Parental Labor Supply and Tax Revenue.'' \textit{Labour Economics} 61: 101762. \url{https://doi.org/10.1016/j.labeco.2019.101762}
+\item Asai, Yukiko, Ryo Kambayashi, and Shintaro Yamaguchi. 2015. ``Childcare Availability, Household Structure, and Maternal Employment.'' \textit{Journal of the Japanese and International Economies} 38: 172--192. \url{https://doi.org/10.1016/j.jjie.2015.05.009}
+\item Bauernschuster, Stefan, and Martin Schlotter. 2015. ``Public Child Care and Mothers' Labor Supply: Evidence from Two Quasi-Experiments.'' \textit{Journal of Public Economics} 123: 1--16. \url{https://doi.org/10.1016/j.jpubeco.2014.12.013}
+\item Borowsky, Jonathan, Jessica H. Brown, Elizabeth E. Davis, Chloe Gibbs, Chris M. Herbst, Aaron Sojourner, Erdal Tekin, and Matthew J. Wiswall. 2022. ``An Equilibrium Model of the Impact of Increased Public Investment in Early Childhood Education.'' NBER Working Paper 30140. \url{https://doi.org/10.3386/w30140}
+\item Callaway, Brantly, and Pedro H. C. Sant'Anna. 2021. ``Difference-in-Differences with Multiple Time Periods.'' \textit{Journal of Econometrics} 225 (2): 200--230. \url{https://doi.org/10.1016/j.jeconom.2020.12.001}
+\item Carta, Francesca, and Lucia Rizzica. 2018. ``Early Kindergarten, Maternal Labor Supply and Children's Outcomes: Evidence from Italy.'' \textit{Journal of Public Economics} 158: 79--102. \url{https://doi.org/10.1016/j.jpubeco.2017.12.012}
+\item Del Rey, Elena, Andreas Kyriacou, and José I. Silva. 2021. ``Maternity Leave and Female Labor Force Participation: Evidence from 159 Countries.'' \textit{Journal of Population Economics} 34 (3): 803--24. \url{https://doi.org/10.1007/s00148-020-00806-1}
+\item Fitzpatrick, Maria Donovan. 2012. ``Revising Our Thinking about the Relationship between Maternal Labor Supply and Preschool.'' \textit{Journal of Human Resources} 47 (3): 583--612. \url{https://doi.org/10.3368/jhr.47.3.583}
+\item Fluchtmann, Jonas, Violetta van Veen, and Willem Adema. 2023. ``Fertility, Employment and Family Policy: A Cross-Country Panel Analysis.'' \textit{OECD Social, Employment and Migration Working Paper} 299. \url{https://doi.org/10.1787/326844f0-en}
+\item Goodman-Bacon, Andrew. 2021. ``Difference-in-Differences with Variation in Treatment Timing.'' \textit{Journal of Econometrics} 225 (2): 254--277. \url{https://doi.org/10.1016/j.jeconom.2021.03.014}
+\item Haeck, Catherine, Pierre Lefebvre, and Philip Merrigan. 2015. ``Canadian Evidence on Ten Years of Universal Preschool Policies: The Good and the Bad.'' \textit{Labour Economics} 36: 137--157. \url{https://doi.org/10.1016/j.labeco.2015.05.002}
+\item Kleven, Henrik, Camille Landais, Johanna Posch, Andreas Steinhauer, and Josef Zweimüller. 2024. ``Do Family Policies Reduce Gender Inequality? Evidence from 60 Years of Policy Experimentation.'' \textit{American Economic Journal: Economic Policy} 16 (2): 110--49. \url{https://doi.org/10.1257/pol.20210346}
+\item Kleven, Henrik, Camille Landais, and Jakob Egholt Søgaard. 2019. ``Children and Gender Inequality: Evidence from Denmark.'' \textit{American Economic Journal: Applied Economics} 11 (4): 181--209. \url{https://doi.org/10.1257/app.20180010}
+\item Martínez A., Claudia, and Marcela Perticará. 2017. ``Childcare Effects on Maternal Employment: Evidence from Chile.'' \textit{Journal of Development Economics} 126: 127--137. \url{https://doi.org/10.1016/j.jdeveco.2017.01.001}
+\item Morrissey, Taryn W. 2017. ``Child Care and Parent Labor Force Participation: A Review of the Research Literature.'' \textit{Review of Economics of the Household} 15 (1): 1--24. \url{https://doi.org/10.1007/s11150-016-9331-3}
+\item Müller, Kai-Uwe, and Katharina Wrohlich. 2020. ``Does Subsidized Care for Toddlers Increase Maternal Labor Supply? Evidence from a Large-Scale Expansion of Early Childcare.'' \textit{Labour Economics} 62: 101776. \url{https://doi.org/10.1016/j.labeco.2019.101776}
+\item Olivetti, Claudia, and Barbara Petrongolo. 2017. ``The Economic Consequences of Family Policies: Lessons from a Century of Legislation in High-Income Countries.'' \textit{Journal of Economic Perspectives} 31 (1): 205--30. \url{https://doi.org/10.1257/jep.31.1.205}
+\item Patnaik, Ankita. 2019. ``Reserving Time for Daddy: The Consequences of Fathers' Quotas.'' \textit{Journal of Labor Economics} 37 (4): 1009--59. \url{https://doi.org/10.1086/703115}
+\item Thevenon, Olivier. 2016. ``Do 'Institutional Complementarities' Foster Female Labour Force Participation?'' \textit{Journal of Institutional Economics} 12 (2): 471--97. \url{https://doi.org/10.1017/S1744137415000399}
+\item Council of the European Union. 2022. ``Council Recommendation of 8 December 2022 on Early Childhood Education and Care: The Barcelona Targets for 2030.'' Official Journal of the European Union C 484: 1--12. \url{https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022H1220(01)}
+\item International Labour Organization. 2026. ``\textit{Employment Rate by Sex and Household Composition}'' [GED\_PEPR\_SEX\_HHT\_CHL\_RT] (database). ILOSTAT. Geneva: ILO. \url{https://ilostat.ilo.org/data/} (accessed 14 November 2026).
+\item OECD. 2026a. \textit{Social Expenditure Database (SOCX)} (dataset): Public Spending on Early Childhood Education and Care (TP521) and on Maternity and Parental Leave (TP512), Percent of GDP. Paris: OECD. \url{https://doi.org/10.1787/data-00167-en} (accessed 16 November 2026).
+\item OECD. 2026b. ``\textit{PF2.5 Trends in Leave Entitlements around Childbirth}'' (dataset). OECD Family Database, updated November 2026. Paris: OECD. \url{https://webfs.oecd.org/els-com/Family_Database/PF2_5_Trends_in_leave_entitlements_around_childbirth.xlsx} (accessed 14 November 2026).
+\item United Nations, Department of Economic and Social Affairs, Population Division. 2024. \textit{World Population Prospects 2024} (dataset): Population by Single Year of Age and Sex. New York: United Nations. \url{https://population.un.org/wpp/} (accessed 3 December 2026).
+\item World Bank. 2026a. \textit{World Development Indicators} (dataset): GDP per Capita, Constant 2015 US\$ (NY.GDP.PCAP.KD), last updated 11 November 2026. Washington, DC: World Bank. \url{https://databank.worldbank.org/source/world-development-indicators} (accessed 14 November 2026).
+\item World Bank. 2026b. \textit{World Development Indicators} (dataset): GDP, PPP (Constant 2021 International \$) (NY.GDP.MKTP.PP.KD), last updated 11 November 2026. Washington, DC: World Bank. \url{https://databank.worldbank.org/source/world-development-indicators} (accessed 3 December 2026).
+\end{list}
+
+\clearpage
+\appendix
+\section*{Appendix}
+\setcounter{table}{0}\renewcommand{\thetable}{A\arabic{table}}
+
+\begin{table}[H]
+\centering
+\caption{Countries in the estimation sample}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.200\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.128\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.072\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.144\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.222\linewidth-2\tabcolsep\relax}>{\centering\arraybackslash}p{\dimexpr 0.233\linewidth-2\tabcolsep\relax}}
+\toprule
+Country & Years & N & Group & National trend, pp per year (SE) & Estimate without this country (SE) \\
+\midrule
+Austria & 2001--2021 & 21 & EU target & $-$0.586 (0.093) & $-$7.794 (2.744) \\
+Belgium & 2001--2021 & 21 & EU target & $-$0.345 (0.063) & $-$8.196 (2.731) \\
+Canada & 2011 & 1 & Other OECD & - & $-$7.925 (2.709) \\
+Chile & 2010--2023 & 14 & Other OECD & $-$0.909 (0.107) & $-$7.729 (2.771) \\
+Colombia & 2011--2023 & 12 & Other OECD & 0.361 (0.127) & $-$7.950 (2.780) \\
+Czechia & 2002--2021 & 20 & EU target & $-$0.641 (0.141) & $-$8.384 (2.570) \\
+Estonia & 2005--2021 & 17 & EU target & $-$0.090 (0.202) & $-$6.434 (3.113) \\
+France & 2001--2022 & 22 & EU target & $-$0.601 (0.054) & $-$9.376 (2.813) \\
+Germany & 2001--2021 & 21 & EU target & $-$0.724 (0.076) & $-$7.217 (2.800) \\
+Greece & 2001--2021 & 18 & EU target & $-$0.113 (0.198) & $-$7.789 (2.641) \\
+Hungary & 2001--2021 & 21 & EU target & $-$0.431 (0.245) & $-$8.527 (2.653) \\
+Ireland & 2006--2021 & 16 & EU target & $-$0.505 (0.200) & $-$8.161 (2.685) \\
+Italy & 2011--2020 & 8 & EU target & 0.242 (0.143) & $-$7.883 (2.713) \\
+Latvia & 2015--2021 & 7 & EU target & $-$0.305 (0.557) & $-$8.153 (2.699) \\
+Lithuania & 2015--2021 & 7 & EU target & 0.428 (0.465) & $-$8.390 (2.705) \\
+Luxembourg & 2001--2014 & 14 & EU target & $-$1.562 (0.150) & $-$9.080 (2.814) \\
+Netherlands & 2001--2020 & 20 & EU target & $-$0.636 (0.069) & $-$6.402 (3.230) \\
+Poland & 2006--2021 & 16 & EU target & $-$0.479 (0.171) & $-$7.075 (2.809) \\
+Portugal & 2008--2020 & 13 & EU target & $-$0.736 (0.136) & $-$8.097 (2.713) \\
+Slovenia & 2015--2021 & 7 & EU target & $-$0.239 (0.218) & $-$8.005 (2.771) \\
+Spain & 2001--2021 & 21 & EU target & $-$1.394 (0.190) & $-$6.644 (2.644) \\
+Türkiye & 2004--2021 & 11 & Other OECD & $-$0.708 (0.058) & $-$7.868 (2.724) \\
+United Kingdom & 2001--2019 & 19 & EU target & $-$0.397 (0.039) & $-$9.043 (2.887) \\
+\midrule
+Full sample & 2001--2023 & 347 &  &  & $-$7.925 (2.709) \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\setlength{\parindent}{0pt}\textit{Notes:} Years give the first and last year each country contributes to the 347-observation estimation sample; countries with gaps contribute fewer observations than the span implies. Group follows Table 6: EU target marks the EU childcare-target group and Other OECD the remaining members. The national trend is the slope from a regression of GENDER\_GAP on year for each country; it cannot be estimated for Canada, which has one observation, and 19 of the 22 estimated slopes are negative. The last column repeats the preferred specification in Table 4 without the named country. Source: Authors' calculations from the datasets cited in Section 3.1.\par}
+\end{table}
+
+\end{document}

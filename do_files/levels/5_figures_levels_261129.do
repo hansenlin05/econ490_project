@@ -117,3 +117,35 @@ twoway bar coefficient step, barwidth(0.62) color("23 46 49") base(-7.6) ///
     xsize(9) ysize(3.2) scale(2.4) graphregion(color(white) margin(r+10))
 graph export "${level_figdir}/stata_buildup_graph_levels_261129.png", as(png) replace width(1800)
 restore
+
+* plot the gap against each explanatory variable, one panel per variable
+foreach var of varlist lag_socx_ecec father_weeks mother_weeks gdppc_k leave_gdp {
+    local xt : variable label `var'
+    twoway (scatter employment_gap `var', msize(small) mcolor("23 46 49%65")) ///
+        (lfit employment_gap `var', lcolor("23 46 49") lwidth(medthick)), ///
+        title("(`var')", size(medium) position(11)) ///
+        xtitle("`xt'") ytitle("Employment gap (pp)") ///
+        ylabel(, grid glcolor("203 218 216")) legend(off) graphregion(color(white)) ///
+        name(g_`var', replace)
+}
+graph combine g_lag_socx_ecec g_father_weeks g_mother_weeks g_gdppc_k g_leave_gdp, ///
+    cols(3) graphregion(color(white)) xsize(12) ysize(7.4)
+graph export "${level_figdir}/stata_relationships_levels_261211.png", as(png) replace width(2520)
+
+* annual change in the gap by country, one slope per country
+local countries "AUT BEL CHL COL CZE DEU ESP EST FRA GBR GRC HUN IRL ITA LTU LUX LVA NLD POL PRT SVN TUR"
+generate slope_country = .
+foreach c of local countries {
+    quietly regress employment_gap year if iso == "`c'"
+    replace slope_country = _b[year] if iso == "`c'"
+}
+collapse (mean) slope_country, by(iso)
+encode iso, gen(iso_id)
+label variable slope_country "Slope of gap on year (pp per year)"
+label variable iso_id "Country"
+sort slope_country
+twoway bar slope_country iso_id, barwidth(0.62) color("23 46 49") base(0) ///
+    ytitle("Annual change in gap (pp per year)") xtitle("") ///
+    ylabel(-2(.5)2, angle(horizontal) format(%4.1f)) ///
+    graphregion(color(white)) xsize(10) ysize(4.4) scale(2.2)
+graph export "${level_figdir}/stata_country_slopes_levels_261211.png", as(png) replace width(2400)

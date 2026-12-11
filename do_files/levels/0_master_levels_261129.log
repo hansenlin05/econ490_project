@@ -1,0 +1,2069 @@
+
+  ___  ____  ____  ____  ____ ®
+ /__    /   ____/   /   ____/      StataNow 19.5
+___/   /   /___/   /   /___/       BE—Basic Edition
+
+ Statistics and Data Science       Copyright 1985-2025 StataCorp LLC
+                                   StataCorp
+                                   4905 Lakeway Drive
+                                   College Station, Texas 77845 USA
+                                   800-782-8272        https://www.stata.com
+                                   979-696-4600        service@stata.com
+
+Stata license: 80-student lab, expiring 26 Feb 2027
+Serial number: 301909380822
+  Licensed to: Hansen Lin
+               UBC
+
+Notes:
+      1. Stata is running in batch mode.
+      2. Unicode is supported; see help unicode_advice.
+
+. do 0_master_levels_261129.do 
+
+. /* Project info
+>    ECON 490 team project | 0_master_levels_261129.do
+>    level-level poster specification on the OECD childcare panel
+>    run this one first and keep the cd line pointed at the project root */
+. 
+. clear
+
+. 
+. /* Directory settings, where each global points */
+. ********************* * Directory Settings ***********************
+. 
+. capture noisily cd "C:\Users\Hansen\UBC\ECON 490 003 2026W1 Seminar in Applie
+> d Economics - 2_Team\econ490_project"
+C:\Users\Hansen\UBC\ECON 490 003 2026W1 Seminar in Applied Economics - 2_Team\e
+> con490_project
+
+. capture noisily dir
+  <dir>  12/10/26 17:14  .                 
+  <dir>  12/08/26 21:35  ..                
+ 110.0k  12/10/26 17:11  0_master_261109.log
+  88.6k  12/10/26 17:14  0_master_levels_261129.log
+  46.3k  12/10/26 17:15  0_poster_master_261125.log
+  <dir>  12/11/26  5:09  data_final        
+  <dir>  12/03/26 15:12  data_raw          
+  <dir>  11/29/26  0:51  do_files          
+  <dir>  12/10/26 17:09  figures           
+  <dir>  12/02/26 20:24  literature        
+  <dir>  12/11/26  5:08  log_files         
+  <dir>  12/11/26  1:12  paper             
+  <dir>  12/10/26 17:15  poster            
+  29.6k  12/03/26  1:10  Reference_List_261126.docx
+  63.5k  12/03/26  1:10  Reference_List_261126.pdf
+  <dir>  11/18/26 21:52  slides            
+   0.9k  12/09/26 21:25  stata.log         
+  <dir>  12/10/26 17:09  tables            
+
+. 
+. global proj_main "."
+
+. global level_datadir "${proj_main}/data_final"
+
+. global level_dodir "${proj_main}/do_files/levels"
+
+. global level_logdir "${proj_main}/log_files"
+
+. global level_tabledir "${proj_main}/poster/levels_261129"
+
+. global level_figdir "${proj_main}/poster/levels_261129"
+
+. 
+. /* Project settings, the run switch */
+. ********************* * Project Settings ***********************
+. 
+. global run_level_build = 1
+
+. global run_level_results = 1
+
+. global run_level_tables = 1
+
+. global run_level_checks = 1
+
+. global run_level_figures = 1
+
+. 
+. /* one log for the whole level run */
+. capture log close
+
+. capture noisily log using "${level_logdir}/econ490_levels_261129.log", text r
+> eplace
+-------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\Hansen\UBC\ECON 490 003 2026W1 Seminar in Applied Economi
+> cs - 2_Team\econ490_project\log_files/econ490_levels_261129.log
+  log type:  text
+ opened on:  11 Dec 2026, 05:12:46
+
+. 
+. /* run the numbered files in order */
+. if ${run_level_build}==1 {
+.     capture noisily do "${level_dodir}/1_build_levels_261129.do"
+
+. /* Project info
+>    1_build_levels_261129.do | level variables for the poster specification */
+. 
+. use "${level_datadir}/oecd_childcare_261109.dta", clear
+
+. 
+. * put the two lagged leave durations back in weeks
+. generate father_weeks = lag_fatherweeks10 * 10
+(14 missing values generated)
+
+. generate mother_weeks = lag_motherweeks10 * 10
+(14 missing values generated)
+
+. label variable father_weeks "Lagged father-specific paid leave in weeks"
+
+. label variable mother_weeks "Lagged mother-specific paid leave in weeks"
+
+. 
+. * put real GDP per capita in thousands of 2015 US dollars
+. generate gdppc_k = exp(lag_lngdp)/1000
+
+. label variable gdppc_k "Lagged real GDP per capita, thousands of 2015 US doll
+> ars"
+
+. 
+. label variable employment_gap "Male minus female employment rate (pp)"
+
+. label variable lag_socx_ecec "Prior-year public ECEC spending (% of GDP)"
+
+. label variable leave_gdp "Public maternity and parental leave spending (% of 
+> GDP)"
+
+. 
+. save "${level_datadir}/oecd_childcare_levels_261129.dta", replace
+file ./data_final/oecd_childcare_levels_261129.dta saved
+
+. 
+end of do-file
+. }
+
+. if ${run_level_results}==1 {
+.     capture noisily do "${level_dodir}/2_results_levels_261129.do"
+
+. /* Project info
+>    2_results_levels_261129.do | main results and diagnostics in levels */
+. 
+. use "${level_datadir}/oecd_childcare_levels_261129.dta", clear
+
+. keep if childcare_sample==1
+(130 observations deleted)
+
+. generate year_centered = year - 2010
+
+. xtset country_id year, yearly
+
+Panel variable: country_id (unbalanced)
+ Time variable: year, 2001 to 2023, but with gaps
+         Delta: 1 year
+
+. 
+. * diagnostics on the level specification
+. xtreg employment_gap lag_socx_ecec father_weeks mother_weeks gdppc_k leave_gd
+> p ///
+>     i.year c.year_centered#i.country_id, fe
+note: 3.country_id#c.year_centered omitted because of collinearity.
+note: 25.country_id#c.year_centered omitted because of collinearity.
+
+Fixed-effects (within) regression               Number of obs     =        347
+Group variable: country_id                      Number of groups  =         23
+
+R-squared:                                      Obs per group:
+     Within  = 0.6721                                         min =          1
+     Between = 0.0001                                         avg =       15.1
+     Overall = 0.0234                                         max =         22
+
+                                                F(48, 276)        =      11.79
+corr(u_i, Xb) = -0.2615                         Prob > F          =     0.0000
+
+------------------------------------------------------------------------------
+employment~p | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+lag_socx_e~c |  -9.780144    3.02966    -3.23   0.001    -15.74432   -3.815966
+father_weeks |   .0671951   .0474444     1.42   0.158    -.0262037    .1605939
+mother_weeks |   .0281463   .0117636     2.39   0.017     .0049885    .0513042
+     gdppc_k |   .1414322   .1159273     1.22   0.224    -.0867819    .3696463
+   leave_gdp |  -3.409875   2.440581    -1.40   0.163    -8.214393    1.394644
+             |
+        year |
+       2002  |  -.2429838   1.393765    -0.17   0.862    -2.986744    2.500776
+       2003  |  -1.461637   1.410851    -1.04   0.301    -4.239033    1.315759
+       2004  |  -.8432297   1.562134    -0.54   0.590    -3.918442    2.231983
+       2005  |  -1.025571    1.67354    -0.61   0.541    -4.320096    2.268955
+       2006  |  -1.739956   1.766972    -0.98   0.326     -5.21841    1.738498
+       2007  |  -1.676448   1.931887    -0.87   0.386    -5.479555    2.126658
+       2008  |   -2.72249   2.102599    -1.29   0.196    -6.861659     1.41668
+       2009  |  -4.654452   2.251072    -2.07   0.040    -9.085905   -.2229995
+       2010  |   -5.40778   2.353892    -2.30   0.022    -10.04164    -.773916
+       2011  |  -5.512743   2.524962    -2.18   0.030    -10.48337   -.5421122
+       2012  |  -7.201039   2.693984    -2.67   0.008    -12.50441   -1.897672
+       2013  |  -7.018207   2.878127    -2.44   0.015    -12.68408   -1.352337
+       2014  |  -7.647054   3.096923    -2.47   0.014    -13.74365   -1.550463
+       2015  |  -7.253216   3.314615    -2.19   0.029    -13.77835    -.728078
+       2016  |  -7.452003   3.525792    -2.11   0.035    -14.39286   -.5111422
+       2017  |  -7.280667   3.722078    -1.96   0.051    -14.60794    .0466022
+       2018  |  -7.951165   3.939867    -2.02   0.045    -15.70717   -.1951564
+       2019  |  -8.355359   4.156791    -2.01   0.045     -16.5384   -.1723158
+       2020  |  -7.914664   4.382354    -1.81   0.072    -16.54175    .7124229
+       2021  |  -11.13382   4.421177    -2.52   0.012    -19.83733   -2.430306
+       2022  |  -10.46202   5.081034    -2.06   0.040    -20.46453   -.4595173
+       2023  |  -13.26184   5.526929    -2.40   0.017    -24.14213   -2.381547
+             |
+  country_id#|
+          c. |
+year_cente~d |
+        AUT  |   .2234195   .2471119     0.90   0.367    -.2630441     .709883
+        BEL  |   .2608421   .2363383     1.10   0.271    -.2044126    .7260969
+        CAN  |          0  (omitted)
+        CHL  |  -.3623056   .3164197    -1.15   0.253    -.9852083    .2605971
+        COL  |   .7970381   .3451968     2.31   0.022     .1174849    1.476591
+        CZE  |   .0429002   .2421952     0.18   0.860    -.4338845    .5196848
+        DEU  |    -.05899   .2407536    -0.25   0.807    -.5329367    .4149567
+        ESP  |   -.837037   .2396846    -3.49   0.001    -1.308879   -.3651948
+        EST  |   .8745656   .2799516     3.12   0.002     .3234539    1.425677
+        FRA  |  -.2318613   .2475622    -0.94   0.350    -.7192114    .2554888
+        GBR  |  -.0706705   .2524005    -0.28   0.780    -.5675452    .4262042
+        GRC  |    .610861   .2549047     2.40   0.017     .1090565    1.112666
+        HUN  |    .092246   .2367372     0.39   0.697    -.3737939    .5582859
+        IRL  |  -.3671634   .3296237    -1.11   0.266    -1.016059    .2817327
+        ITA  |   .5315761   .4620299     1.15   0.251    -.3779742    1.441126
+        LTU  |   1.423135   .6486581     2.19   0.029      .146189    2.700081
+        LUX  |  -1.087083   .3027024    -3.59   0.000    -1.682982   -.4911843
+        LVA  |   .1008063   .6238899     0.16   0.872    -1.127381    1.328994
+        NLD  |  -.0931256   .2422229    -0.38   0.701    -.5699647    .3837135
+        POL  |   .1257448   .2777877     0.45   0.651    -.4211071    .6725967
+        PRT  |  -.4583542   .3236576    -1.42   0.158    -1.095505     .178797
+        SVN  |   .4301936   .6281289     0.68   0.494    -.8063387    1.666726
+        TUR  |          0  (omitted)
+             |
+       _cons |   36.47596   4.363832     8.36   0.000     27.88533    45.06658
+-------------+----------------------------------------------------------------
+     sigma_u |  15.909556
+     sigma_e |  3.0329873
+         rho |  .96493116   (fraction of variance due to u_i)
+------------------------------------------------------------------------------
+F test that all u_i=0: F(22, 276) = 111.65                   Prob > F = 0.0000
+
+. testparm i.year
+
+ ( 1)  2002.year = 0
+ ( 2)  2003.year = 0
+ ( 3)  2004.year = 0
+ ( 4)  2005.year = 0
+ ( 5)  2006.year = 0
+ ( 6)  2007.year = 0
+ ( 7)  2008.year = 0
+ ( 8)  2009.year = 0
+ ( 9)  2010.year = 0
+ (10)  2011.year = 0
+ (11)  2012.year = 0
+ (12)  2013.year = 0
+ (13)  2014.year = 0
+ (14)  2015.year = 0
+ (15)  2016.year = 0
+ (16)  2017.year = 0
+ (17)  2018.year = 0
+ (18)  2019.year = 0
+ (19)  2020.year = 0
+ (20)  2021.year = 0
+ (21)  2022.year = 0
+ (22)  2023.year = 0
+
+       F( 22,   276) =    1.64
+            Prob > F =    0.0383
+
+. testparm c.year_centered#i.country_id
+
+ ( 1)  1b.country_id#c.year_centered = 0
+ ( 2)  2.country_id#c.year_centered = 0
+ ( 3)  4.country_id#c.year_centered = 0
+ ( 4)  5.country_id#c.year_centered = 0
+ ( 5)  7.country_id#c.year_centered = 0
+ ( 6)  8.country_id#c.year_centered = 0
+ ( 7)  9.country_id#c.year_centered = 0
+ ( 8)  10.country_id#c.year_centered = 0
+ ( 9)  11.country_id#c.year_centered = 0
+ (10)  12.country_id#c.year_centered = 0
+ (11)  13.country_id#c.year_centered = 0
+ (12)  14.country_id#c.year_centered = 0
+ (13)  15.country_id#c.year_centered = 0
+ (14)  16.country_id#c.year_centered = 0
+ (15)  17.country_id#c.year_centered = 0
+ (16)  18.country_id#c.year_centered = 0
+ (17)  19.country_id#c.year_centered = 0
+ (18)  21.country_id#c.year_centered = 0
+ (19)  22.country_id#c.year_centered = 0
+ (20)  23.country_id#c.year_centered = 0
+ (21)  24.country_id#c.year_centered = 0
+
+       F( 21,   276) =    6.79
+            Prob > F =    0.0000
+
+. xttest3
+
+Modified Wald test for groupwise heteroskedasticity
+in fixed effect regression model
+
+H0: sigma(i)^2 = sigma^2 for all i
+
+chi2 (23)  =        6741.11
+Prob > chi2 =          0.0000
+
+
+. xtserial employment_gap lag_socx_ecec father_weeks mother_weeks gdppc_k leave
+> _gdp
+
+Wooldridge test for autocorrelation in panel data
+H0: no first order autocorrelation
+    F(  1,      21) =      7.420
+           Prob > F =      0.0127
+
+. 
+. * preferred PCSE model with country and year effects and country trends
+. xtpcse employment_gap lag_socx_ecec father_weeks mother_weeks gdppc_k leave_g
+> dp ///
+>     i.year i.country_id c.year_centered#i.country_id, het corr(ar1)
+
+Number of gaps in sample = 5
+note: computations for rho restarted at each gap.
+note: 3.country_id#c.year_centered omitted because of collinearity.
+note: 25.country_id#c.year_centered omitted because of collinearity.
+
+Prais–Winsten regression, heteroskedastic panels corrected standard errors
+
+Group variable:   country_id                    Number of obs     =        347
+Time variable:    year                          Number of groups  =         23
+Panels:           heteroskedastic (unbalanced)  Obs per group:
+Autocorrelation:  common AR(1)                                min =          1
+                                                              avg =  15.086957
+                                                              max =         22
+Estimated covariances      =        23          R-squared         =     0.9514
+Estimated autocorrelations =         1          Wald chi2(70)     =   65491.90
+Estimated coefficients     =        71          Prob > chi2       =     0.0000
+
+------------------------------------------------------------------------------
+             |            Het-corrected
+employment~p | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+lag_socx_e~c |  -7.925114   2.708687    -2.93   0.003    -13.23404   -2.616185
+father_weeks |   .0549615   .0297269     1.85   0.064    -.0033021    .1132251
+mother_weeks |   .0300458   .0114502     2.62   0.009     .0076037    .0524878
+     gdppc_k |   .1453679   .0894025     1.63   0.104    -.0298577    .3205935
+   leave_gdp |  -4.689838   2.208074    -2.12   0.034    -9.017584    -.362093
+             |
+        year |
+       2002  |   .0321719   1.121199     0.03   0.977    -2.165338    2.229681
+       2003  |  -.1467009    1.22224    -0.12   0.904    -2.542246    2.248845
+       2004  |   .7710532   1.227031     0.63   0.530    -1.633883     3.17599
+       2005  |   1.463485   1.224641     1.20   0.232    -.9367675    3.863738
+       2006  |   1.401344   1.158899     1.21   0.227     -.870056    3.672744
+       2007  |   2.079112   1.170343     1.78   0.076    -.2147178    4.372943
+       2008  |   1.752496   1.179608     1.49   0.137    -.5594931    4.064485
+       2009  |   .4914041   1.170139     0.42   0.675    -1.802027    2.784835
+       2010  |   .3354421   1.190856     0.28   0.778    -1.998593    2.669478
+       2011  |   .7333697    1.22127     0.60   0.548    -1.660276    3.127016
+       2012  |  -.3121569    1.23451    -0.25   0.800    -2.731753    2.107439
+       2013  |   .4315804   1.274497     0.34   0.735    -2.066388    2.929549
+       2014  |   .5061595   1.300892     0.39   0.697    -2.043541     3.05586
+       2015  |   1.407497   1.309149     1.08   0.282    -1.158387    3.973381
+       2016  |    1.83788    1.32205     1.39   0.164    -.7532894     4.42905
+       2017  |   2.628109   1.342912     1.96   0.050    -.0039502    5.260168
+       2018  |   2.575941   1.390847     1.85   0.064    -.1500693    5.301951
+       2019  |   2.797706   1.428125     1.96   0.050    -.0013671     5.59678
+       2020  |   3.893528   1.513482     2.57   0.010      .927158    6.859898
+       2021  |   1.163903   1.531807     0.76   0.447    -1.838384    4.166189
+       2022  |   1.509711    1.42857     1.06   0.291    -1.290234    4.309656
+       2023  |          0  (omitted)
+             |
+  country_id |
+        BEL  |  -.9275342   1.273965    -0.73   0.467    -3.424459    1.569391
+        CAN  |   -1.43084   1.129382    -1.27   0.205    -3.644387    .7827073
+        CHL  |   30.13289   3.057006     9.86   0.000     24.14127    36.12451
+        COL  |   27.18302   3.674697     7.40   0.000     19.98075    34.38529
+        CZE  |   43.08346   2.884343    14.94   0.000     37.43025    48.73667
+        DEU  |   10.70566   .9300348    11.51   0.000     8.882829     12.5285
+        ESP  |   12.06023    2.01849     5.97   0.000     8.104063     16.0164
+        EST  |     22.148   3.450549     6.42   0.000     15.38505    28.91095
+        FRA  |    9.61846    2.47779     3.88   0.000      4.76208    14.47484
+        GBR  |   6.787503   1.351076     5.02   0.000     4.139442    9.435564
+        GRC  |   13.88353   2.620427     5.30   0.000     8.747591    19.01948
+        HUN  |   35.13561   3.567185     9.85   0.000     28.14406    42.12717
+        IRL  |    1.05715   1.369574     0.77   0.440    -1.627166    3.741466
+        ITA  |   14.34193   1.448373     9.90   0.000     11.50317    17.18069
+        LTU  |  -9.132381    6.60458    -1.38   0.167    -22.07712    3.812358
+        LUX  |   -4.39885   5.723055    -0.77   0.442    -15.61583    6.818131
+        LVA  |    10.1075   5.907103     1.71   0.087    -1.470208    21.68521
+        NLD  |  -2.796729   1.285863    -2.17   0.030    -5.316974   -.2764849
+        POL  |   15.92567   3.186227     5.00   0.000     9.680776    22.17056
+        PRT  |  -2.736643   2.476391    -1.11   0.269    -7.590281    2.116994
+        SVN  |  -1.702031   3.107687    -0.55   0.584    -7.792985    4.388923
+        TUR  |   49.68876   3.449714    14.40   0.000     42.92744    56.45007
+             |
+  country_id#|
+          c. |
+year_cente~d |
+        AUT  |  -.4293032   .1413916    -3.04   0.002    -.7064256   -.1521808
+        BEL  |  -.3762985   .1149625    -3.27   0.001    -.6016208   -.1509762
+        CAN  |          0  (omitted)
+        CHL  |  -.9871127     .17366    -5.68   0.000     -1.32748   -.6467453
+        COL  |   .2133997    .178699     1.19   0.232    -.1368439    .5636433
+        CZE  |  -.5549639   .1689088    -3.29   0.001    -.8860191   -.2239087
+        DEU  |  -.7025362   .1306704    -5.38   0.000    -.9586456   -.4464269
+        ESP  |  -1.458595   .1770464    -8.24   0.000      -1.8056   -1.111591
+        EST  |   .1477286   .2258973     0.65   0.513    -.2950219    .5904792
+        FRA  |  -.8564428   .1115505    -7.68   0.000    -1.075078   -.6378079
+        GBR  |   -.704523   .1244939    -5.66   0.000    -.9485265   -.4605195
+        GRC  |   .0649467   .1856391     0.35   0.726    -.2988993    .4287926
+        HUN  |   -.634107   .3147086    -2.01   0.044    -1.250925   -.0172894
+        IRL  |  -1.007208    .242859    -4.15   0.000    -1.483203   -.5312128
+        ITA  |  -.0817204   .1487335    -0.55   0.583    -.3732327    .2097919
+        LTU  |   .7977185   .7367146     1.08   0.279    -.6462156    2.241653
+        LUX  |  -1.702317   .2624236    -6.49   0.000    -2.216658   -1.187977
+        LVA  |  -.5303133   .6153503    -0.86   0.389    -1.736378    .6757511
+        NLD  |  -.7533842   .1134165    -6.64   0.000    -.9756764    -.531092
+        POL  |  -.5666883   .2076311    -2.73   0.006    -.9736377   -.1597389
+        PRT  |  -1.041211   .1717132    -6.06   0.000    -1.377762   -.7046592
+        SVN  |  -.2590782   .2729388    -0.95   0.343    -.7940285    .2758721
+        TUR  |  -.6436508   .1113688    -5.78   0.000    -.8619296    -.425372
+             |
+       _cons |   17.09766   4.346953     3.93   0.000     8.577785    25.61753
+-------------+----------------------------------------------------------------
+         rho |   .2907761
+------------------------------------------------------------------------------
+
+. estimates store level_pcse
+
+. testparm lag_socx_ecec
+
+ ( 1)  lag_socx_ecec = 0
+
+           chi2(  1) =    8.56
+         Prob > chi2 =    0.0034
+
+. display e(r2)
+.95142968
+
+. 
+. * the same model without the country-specific trends
+. quietly xtpcse employment_gap lag_socx_ecec father_weeks mother_weeks gdppc_k
+>  leave_gdp ///
+>     i.year i.country_id, het corr(ar1)
+
+. estimates store level_no_trend
+
+. testparm lag_socx_ecec
+
+ ( 1)  lag_socx_ecec = 0
+
+           chi2(  1) =    0.14
+         Prob > chi2 =    0.7125
+
+. display e(r2)
+.91114911
+
+. 
+. * cap each continuous variable at the 1st and 99th percentile
+. quietly summarize employment_gap, detail
+
+. local low_gap = r(p1)
+
+. local high_gap = r(p99)
+
+. generate w_employment_gap = employment_gap
+
+. replace w_employment_gap = `low_gap' if employment_gap<`low_gap'
+(3 real changes made)
+
+. replace w_employment_gap = `high_gap' if employment_gap>`high_gap'
+(3 real changes made)
+
+. 
+. quietly summarize lag_socx_ecec, detail
+
+. local low_spend = r(p1)
+
+. local high_spend = r(p99)
+
+. generate w_lag_socx_ecec = lag_socx_ecec
+
+. replace w_lag_socx_ecec = `low_spend' if lag_socx_ecec<`low_spend'
+(0 real changes made)
+
+. replace w_lag_socx_ecec = `high_spend' if lag_socx_ecec>`high_spend'
+(3 real changes made)
+
+. 
+. quietly summarize father_weeks, detail
+
+. local low_father = r(p1)
+
+. local high_father = r(p99)
+
+. generate w_father_weeks = father_weeks
+
+. replace w_father_weeks = `low_father' if father_weeks<`low_father'
+(0 real changes made)
+
+. replace w_father_weeks = `high_father' if father_weeks>`high_father'
+(0 real changes made)
+
+. 
+. quietly summarize mother_weeks, detail
+
+. local low_mother = r(p1)
+
+. local high_mother = r(p99)
+
+. generate w_mother_weeks = mother_weeks
+
+. replace w_mother_weeks = `low_mother' if mother_weeks<`low_mother'
+(1 real change made)
+
+. replace w_mother_weeks = `high_mother' if mother_weeks>`high_mother'
+(3 real changes made)
+
+. 
+. quietly summarize gdppc_k, detail
+
+. local low_gdp = r(p1)
+
+. local high_gdp = r(p99)
+
+. generate w_gdppc_k = gdppc_k
+
+. replace w_gdppc_k = `low_gdp' if gdppc_k<`low_gdp'
+(3 real changes made)
+
+. replace w_gdppc_k = `high_gdp' if gdppc_k>`high_gdp'
+(3 real changes made)
+
+. 
+. quietly summarize leave_gdp, detail
+
+. local low_leave = r(p1)
+
+. local high_leave = r(p99)
+
+. generate w_leave_gdp = leave_gdp
+
+. replace w_leave_gdp = `low_leave' if leave_gdp<`low_leave'
+(3 real changes made)
+
+. replace w_leave_gdp = `high_leave' if leave_gdp>`high_leave'
+(3 real changes made)
+
+. 
+. label variable w_employment_gap "Male minus female employment rate (pp), wins
+> orized"
+
+. label variable w_lag_socx_ecec "Prior-year public ECEC spending (% of GDP), w
+> insorized"
+
+. label variable w_father_weeks "Lagged father leave in weeks, winsorized"
+
+. label variable w_mother_weeks "Lagged mother leave in weeks, winsorized"
+
+. label variable w_gdppc_k "Lagged real GDP per capita, thousands of 2015 US do
+> llars, winsorized"
+
+. label variable w_leave_gdp "Public leave spending (% of GDP), winsorized"
+
+. 
+. quietly xtpcse w_employment_gap w_lag_socx_ecec w_father_weeks w_mother_weeks
+>  w_gdppc_k ///
+>     w_leave_gdp i.year i.country_id c.year_centered#i.country_id, het corr(ar
+> 1)
+
+. estimates store level_winsor
+
+. testparm w_lag_socx_ecec
+
+ ( 1)  w_lag_socx_ecec = 0
+
+           chi2(  1) =    8.50
+         Prob > chi2 =    0.0036
+
+. display e(r2)
+.95132043
+
+. 
+. etable, estimates(level_pcse level_no_trend level_winsor) ///
+>     keep(lag_socx_ecec father_weeks mother_weeks gdppc_k leave_gdp ///
+>          w_lag_socx_ecec w_father_weeks w_mother_weeks w_gdppc_k w_leave_gdp)
+>  ///
+>     mstat(N) showstars showstarsnote varlabel column(dvlabel) ///
+>     export("${level_tabledir}/results_levels_main_261129.docx", replace)
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                     Male minus female employment rate (pp) Male minus female employment rate (pp) Male minus female employment rate (pp), winsorized
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Prior-year public ECEC spending (% of GDP)                                          -7.925 **                               1.032                                                                    
+                                                                                   (2.709)                                (2.800)                                                                    
+Lagged father-specific paid leave in weeks                                           0.055                                 -0.033                                                                    
+                                                                                   (0.030)                                (0.032)                                                                    
+Lagged mother-specific paid leave in weeks                                           0.030 **                               0.031 **                                                                 
+                                                                                   (0.011)                                (0.012)                                                                    
+Lagged real GDP per capita, thousands of 2015 US dollars                             0.145                                  0.001                                                                    
+                                                                                   (0.089)                                (0.084)                                                                    
+Public maternity and parental leave spending (% of GDP)                             -4.690 *                               -5.398 *                                                                  
+                                                                                   (2.208)                                (2.334)                                                                    
+Prior-year public ECEC spending (% of GDP), winsorized                                                                                                                  -8.026 **                    
+                                                                                                                                                                       (2.753)                       
+Lagged father leave in weeks, winsorized                                                                                                                                 0.054                       
+                                                                                                                                                                       (0.030)                       
+Lagged mother leave in weeks, winsorized                                                                                                                                 0.031 **                    
+                                                                                                                                                                       (0.011)                       
+Lagged real GDP per capita, thousands of 2015 US dollars, winsorized                                                                                                     0.198 *                     
+                                                                                                                                                                       (0.087)                       
+Public leave spending (% of GDP), winsorized                                                                                                                            -3.139                       
+                                                                                                                                                                       (2.647)                       
+Number of observations                                                                 347                                    347                                          347                       
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+** p<.01, * p<.05
+(collection ETable exported to file
+ ./poster/levels_261129/results_levels_main_261129.docx)
+
+. 
+. * check for curvature on the same sample
+. xtpcse employment_gap c.lag_socx_ecec##c.lag_socx_ecec father_weeks mother_we
+> eks gdppc_k leave_gdp ///
+>     i.year i.country_id c.year_centered#i.country_id, het corr(ar1)
+
+Number of gaps in sample = 5
+note: computations for rho restarted at each gap.
+note: 3.country_id#c.year_centered omitted because of collinearity.
+note: 25.country_id#c.year_centered omitted because of collinearity.
+
+Prais–Winsten regression, heteroskedastic panels corrected standard errors
+
+Group variable:   country_id                    Number of obs     =        347
+Time variable:    year                          Number of groups  =         23
+Panels:           heteroskedastic (unbalanced)  Obs per group:
+Autocorrelation:  common AR(1)                                min =          1
+                                                              avg =  15.086957
+                                                              max =         22
+Estimated covariances      =        23          R-squared         =     0.9539
+Estimated autocorrelations =         1          Wald chi2(71)     =   68108.32
+Estimated coefficients     =        72          Prob > chi2       =     0.0000
+
+------------------------------------------------------------------------------
+             |            Het-corrected
+employment~p | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+lag_socx_e~c |  -21.73682    6.57219    -3.31   0.001    -34.61808   -8.855562
+             |
+          c. |
+lag_socx_e~c#|
+          c. |
+lag_socx_e~c |   12.62833   4.884533     2.59   0.010     3.054821    22.20184
+             |
+father_weeks |   .0356345   .0291685     1.22   0.222    -.0215348    .0928038
+mother_weeks |   .0307281   .0113226     2.71   0.007     .0085363      .05292
+     gdppc_k |   .0633759   .0950612     0.67   0.505    -.1229406    .2496924
+   leave_gdp |   -4.23518   2.222416    -1.91   0.057    -8.591035    .1206755
+             |
+        year |
+       2002  |   .0824743   1.127822     0.07   0.942    -2.128016    2.292965
+       2003  |  -.0482723   1.223045    -0.04   0.969    -2.445396    2.348852
+       2004  |   .8229727   1.220352     0.67   0.500    -1.568873    3.214818
+       2005  |    1.41285   1.213675     1.16   0.244    -.9659084    3.791609
+       2006  |   1.481077   1.152778     1.28   0.199    -.7783278    3.740481
+       2007  |   2.311773   1.177628     1.96   0.050      .003665     4.61988
+       2008  |   1.898858   1.178551     1.61   0.107    -.4110591    4.208774
+       2009  |   .6246871   1.171671     0.53   0.594    -1.671746     2.92112
+       2010  |   .3219244    1.18346     0.27   0.786    -1.997615    2.641464
+       2011  |   .7883935   1.218971     0.65   0.518    -1.600745    3.177532
+       2012  |  -.2994954   1.231324    -0.24   0.808    -2.712847    2.113856
+       2013  |    .576154   1.279339     0.45   0.652    -1.931305    3.083613
+       2014  |   .5189128   1.300896     0.40   0.690    -2.030796    3.068621
+       2015  |   1.457494   1.313139     1.11   0.267    -1.116212    4.031199
+       2016  |   1.885928    1.32823     1.42   0.156    -.7173554    4.489211
+       2017  |   2.650907   1.350156     1.96   0.050     .0046492    5.297165
+       2018  |   2.620806   1.400484     1.87   0.061    -.1240921    5.365705
+       2019  |   2.867943   1.440947     1.99   0.047     .0437387    5.692147
+       2020  |   3.940993   1.527937     2.58   0.010     .9462906    6.935694
+       2021  |   .8717269   1.546078     0.56   0.573    -2.158531    3.901985
+       2022  |   1.802151   1.471398     1.22   0.221    -1.081736    4.686037
+       2023  |          0  (omitted)
+             |
+  country_id |
+        BEL  |  -1.051314   1.242826    -0.85   0.398    -3.487208     1.38458
+        CAN  |          0  (omitted)
+        CHL  |   27.64222   3.202267     8.63   0.000     21.36589    33.91854
+        COL  |   24.26553   3.843609     6.31   0.000     16.73219    31.79886
+        CZE  |   40.32824   3.053524    13.21   0.000     34.34344    46.31304
+        DEU  |   10.33857   .9099751    11.36   0.000     8.555051    12.12209
+        ESP  |   10.78421   2.050788     5.26   0.000     6.764735    14.80368
+        EST  |   18.80192   3.669705     5.12   0.000     11.60943    25.99441
+        FRA  |   3.418886   2.944003     1.16   0.246    -2.351253    9.189025
+        GBR  |   6.740716   1.318376     5.11   0.000     4.156746    9.324686
+        GRC  |    9.69396   3.139417     3.09   0.002     3.540816     15.8471
+        HUN  |   32.40927   3.619145     8.95   0.000     25.31588    39.50266
+        IRL  |   1.393233   1.370028     1.02   0.309    -1.291972    4.078437
+        ITA  |   13.57802   1.455626     9.33   0.000     10.72505      16.431
+        LTU  |  -9.654868   6.160389    -1.57   0.117    -21.72901    2.419273
+        LUX  |   .5817645   6.046063     0.10   0.923     -11.2683    12.43183
+        LVA  |   6.159032   5.877649     1.05   0.295    -5.360948    17.67901
+        NLD  |  -2.576902   1.286157    -2.00   0.045    -5.097724   -.0560805
+        POL  |    12.9888   3.370684     3.85   0.000     6.382378    19.59522
+        PRT  |  -4.633386   2.579059    -1.80   0.072    -9.688248    .4214774
+        SVN  |  -3.987014   3.225687    -1.24   0.216    -10.30924    2.335217
+        TUR  |   44.97621   3.964203    11.35   0.000     37.20652    52.74591
+             |
+  country_id#|
+          c. |
+year_cente~d |
+        AUT  |  -.3519394   .1459461    -2.41   0.016    -.6379886   -.0658903
+        BEL  |  -.4019098   .1122316    -3.58   0.000    -.6218798   -.1819399
+        CAN  |  -2.759695    1.27395    -2.17   0.030    -5.256592   -.2627985
+        CHL  |  -.9600283   .1740603    -5.52   0.000     -1.30118   -.6188764
+        COL  |   .2196277   .1785871     1.23   0.219    -.1303965     .569652
+        CZE  |  -.4783997   .1702405    -2.81   0.005     -.812065   -.1447344
+        DEU  |  -.6410329   .1342199    -4.78   0.000     -.904099   -.3779668
+        ESP  |  -1.429476   .1776767    -8.05   0.000    -1.777716   -1.081236
+        EST  |   .1966432    .227052     0.87   0.386    -.2483706    .6416571
+        FRA  |  -.8865603   .1068177    -8.30   0.000    -1.095919   -.6772014
+        GBR  |  -.6534536   .1208755    -5.41   0.000    -.8903652    -.416542
+        GRC  |   .2677798   .2060318     1.30   0.194    -.1360351    .6715946
+        HUN  |  -.6048043   .3027133    -2.00   0.046    -1.198112    -.011497
+        IRL  |  -.8157138   .2557098    -3.19   0.001    -1.316896   -.3145319
+        ITA  |  -.0778067   .1484876    -0.52   0.600     -.368837    .2132235
+        LTU  |   .4693607   .6776368     0.69   0.489    -.8587831    1.797505
+        LUX  |  -1.635478   .2703368    -6.05   0.000    -2.165328   -1.105628
+        LVA  |  -.4818606   .5941625    -0.81   0.417    -1.646398    .6826765
+        NLD  |  -.7147804   .1159078    -6.17   0.000    -.9419555   -.4876054
+        POL  |  -.4717928   .2128413    -2.22   0.027     -.888954   -.0546315
+        PRT  |  -1.007929   .1670243    -6.03   0.000    -1.335291   -.6805671
+        SVN  |   -.180029    .273991    -0.66   0.511    -.7170416    .3569835
+        TUR  |  -.5050153   .1267428    -3.98   0.000    -.7534266    -.256604
+             |
+       _cons |   24.01394   5.131952     4.68   0.000      13.9555    34.07238
+-------------+----------------------------------------------------------------
+         rho |   .2662043
+------------------------------------------------------------------------------
+
+. testparm c.lag_socx_ecec#c.lag_socx_ecec
+
+ ( 1)  c.lag_socx_ecec#c.lag_socx_ecec = 0
+
+           chi2(  1) =    6.68
+         Prob > chi2 =    0.0097
+
+. 
+end of do-file
+. }
+
+. if ${run_level_tables}==1 {
+.     capture noisily do "${level_dodir}/3_tables_levels_261129.do"
+
+. /* Project info
+>    3_tables_levels_261129.do | build-up table and winsorizing check in levels
+>  */
+. 
+. use "${level_datadir}/oecd_childcare_levels_261129.dta", clear
+
+. keep if childcare_sample==1
+(130 observations deleted)
+
+. generate year_centered = year - 2010
+
+. xtset country_id year, yearly
+
+Panel variable: country_id (unbalanced)
+ Time variable: year, 2001 to 2023, but with gaps
+         Delta: 1 year
+
+. 
+. * add the controls one at a time, keeping the sample and the effects fixed
+. quietly xtpcse employment_gap lag_socx_ecec ///
+>     i.year i.country_id c.year_centered#i.country_id, het corr(ar1)
+
+. estimates store level_build1
+
+. quietly xtpcse employment_gap lag_socx_ecec father_weeks ///
+>     i.year i.country_id c.year_centered#i.country_id, het corr(ar1)
+
+. estimates store level_build2
+
+. quietly xtpcse employment_gap lag_socx_ecec father_weeks mother_weeks ///
+>     i.year i.country_id c.year_centered#i.country_id, het corr(ar1)
+
+. estimates store level_build3
+
+. quietly xtpcse employment_gap lag_socx_ecec father_weeks mother_weeks gdppc_k
+>  ///
+>     i.year i.country_id c.year_centered#i.country_id, het corr(ar1)
+
+. estimates store level_build4
+
+. quietly xtpcse employment_gap lag_socx_ecec father_weeks mother_weeks gdppc_k
+>  leave_gdp ///
+>     i.year i.country_id c.year_centered#i.country_id, het corr(ar1)
+
+. estimates store level_build5
+
+. 
+. * cap each continuous variable at the 1st and 99th percentile
+. quietly summarize employment_gap, detail
+
+. local low_gap = r(p1)
+
+. local high_gap = r(p99)
+
+. generate w_employment_gap = employment_gap
+
+. replace w_employment_gap = `low_gap' if employment_gap<`low_gap'
+(3 real changes made)
+
+. replace w_employment_gap = `high_gap' if employment_gap>`high_gap'
+(3 real changes made)
+
+. 
+. quietly summarize lag_socx_ecec, detail
+
+. local low_spend = r(p1)
+
+. local high_spend = r(p99)
+
+. generate w_lag_socx_ecec = lag_socx_ecec
+
+. replace w_lag_socx_ecec = `low_spend' if lag_socx_ecec<`low_spend'
+(0 real changes made)
+
+. replace w_lag_socx_ecec = `high_spend' if lag_socx_ecec>`high_spend'
+(3 real changes made)
+
+. 
+. quietly summarize father_weeks, detail
+
+. local low_father = r(p1)
+
+. local high_father = r(p99)
+
+. generate w_father_weeks = father_weeks
+
+. replace w_father_weeks = `low_father' if father_weeks<`low_father'
+(0 real changes made)
+
+. replace w_father_weeks = `high_father' if father_weeks>`high_father'
+(0 real changes made)
+
+. 
+. quietly summarize mother_weeks, detail
+
+. local low_mother = r(p1)
+
+. local high_mother = r(p99)
+
+. generate w_mother_weeks = mother_weeks
+
+. replace w_mother_weeks = `low_mother' if mother_weeks<`low_mother'
+(1 real change made)
+
+. replace w_mother_weeks = `high_mother' if mother_weeks>`high_mother'
+(3 real changes made)
+
+. 
+. quietly summarize gdppc_k, detail
+
+. local low_gdp = r(p1)
+
+. local high_gdp = r(p99)
+
+. generate w_gdppc_k = gdppc_k
+
+. replace w_gdppc_k = `low_gdp' if gdppc_k<`low_gdp'
+(3 real changes made)
+
+. replace w_gdppc_k = `high_gdp' if gdppc_k>`high_gdp'
+(3 real changes made)
+
+. 
+. quietly summarize leave_gdp, detail
+
+. local low_leave = r(p1)
+
+. local high_leave = r(p99)
+
+. generate w_leave_gdp = leave_gdp
+
+. replace w_leave_gdp = `low_leave' if leave_gdp<`low_leave'
+(3 real changes made)
+
+. replace w_leave_gdp = `high_leave' if leave_gdp>`high_leave'
+(3 real changes made)
+
+. 
+. label variable w_employment_gap "Male minus female employment rate (pp), wins
+> orized"
+
+. label variable w_lag_socx_ecec "Prior-year public ECEC spending (% of GDP), w
+> insorized"
+
+. label variable w_father_weeks "Lagged father leave in weeks, winsorized"
+
+. label variable w_mother_weeks "Lagged mother leave in weeks, winsorized"
+
+. label variable w_gdppc_k "Lagged real GDP per capita, thousands of 2015 US do
+> llars, winsorized"
+
+. label variable w_leave_gdp "Public leave spending (% of GDP), winsorized"
+
+. 
+. quietly xtpcse w_employment_gap w_lag_socx_ecec w_father_weeks w_mother_weeks
+>  w_gdppc_k ///
+>     w_leave_gdp i.year i.country_id c.year_centered#i.country_id, het corr(ar
+> 1)
+
+. estimates store level_build6
+
+. testparm w_lag_socx_ecec
+
+ ( 1)  w_lag_socx_ecec = 0
+
+           chi2(  1) =    8.50
+         Prob > chi2 =    0.0036
+
+. display e(r2)
+.95132043
+
+. 
+. etable, estimates(level_build1 level_build2 level_build3 level_build4 level_b
+> uild5 level_build6) ///
+>     keep(lag_socx_ecec father_weeks mother_weeks gdppc_k leave_gdp ///
+>          w_lag_socx_ecec w_father_weeks w_mother_weeks w_gdppc_k w_leave_gdp)
+>  ///
+>     mstat(N) showstars showstarsnote varlabel column(dvlabel) ///
+>     export("${level_tabledir}/results_levels_buildup_261129.docx", replace)
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+> ------------------------------------------------------------------------------------------------------------------
+                                                                     Male minus female employment rate (pp) Male minus female employment rate (pp) Male minus female employment rate (pp) Male minus fem
+> ale employment rate (pp) Male minus female employment rate (pp) Male minus female employment rate (pp), winsorized
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+> ------------------------------------------------------------------------------------------------------------------
+Prior-year public ECEC spending (% of GDP)                                          -7.899 **                              -9.072 **                              -9.118 **                             
+>  -7.869 **                              -7.925 **                                                                 
+                                                                                   (2.820)                                (2.842)                                (2.782)                                
+> (2.876)                                (2.709)                                                                    
+Lagged father-specific paid leave in weeks                                                                                  0.087 **                               0.060 *                              
+>   0.054                                  0.055                                                                    
+                                                                                                                          (0.028)                                (0.029)                                
+> (0.030)                                (0.030)                                                                    
+Lagged mother-specific paid leave in weeks                                                                                                                         0.030 **                             
+>   0.031 **                               0.030 **                                                                 
+                                                                                                                                                                 (0.011)                                
+> (0.011)                                (0.011)                                                                    
+Lagged real GDP per capita, thousands of 2015 US dollars                                                                                                                                                
+>   0.163                                  0.145                                                                    
+                                                                                                                                                                                                        
+> (0.090)                                (0.089)                                                                    
+Public maternity and parental leave spending (% of GDP)                                                                                                                                                 
+>                                         -4.690 *                                                                  
+                                                                                                                                                                                                        
+>                                        (2.208)                                                                    
+Prior-year public ECEC spending (% of GDP), winsorized                                                                                                                                                  
+>                                                                                      -8.026 **                    
+                                                                                                                                                                                                        
+>                                                                                     (2.753)                       
+Lagged father leave in weeks, winsorized                                                                                                                                                                
+>                                                                                       0.054                       
+                                                                                                                                                                                                        
+>                                                                                     (0.030)                       
+Lagged mother leave in weeks, winsorized                                                                                                                                                                
+>                                                                                       0.031 **                    
+                                                                                                                                                                                                        
+>                                                                                     (0.011)                       
+Lagged real GDP per capita, thousands of 2015 US dollars, winsorized                                                                                                                                    
+>                                                                                       0.198 *                     
+                                                                                                                                                                                                        
+>                                                                                     (0.087)                       
+Public leave spending (% of GDP), winsorized                                                                                                                                                            
+>                                                                                      -3.139                       
+                                                                                                                                                                                                        
+>                                                                                     (2.647)                       
+Number of observations                                                                 347                                    347                                    347                                
+>     347                                    347                                          347                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+> ------------------------------------------------------------------------------------------------------------------
+** p<.01, * p<.05
+(collection ETable exported to file
+ ./poster/levels_261129/results_levels_buildup_261129.docx)
+
+. 
+end of do-file
+. }
+
+. if ${run_level_checks}==1 {
+.     capture noisily do "${level_dodir}/4_checks_levels_261129.do"
+
+. /* Project info
+>    4_checks_levels_261129.do | mechanism and robustness checks in levels */
+. 
+. * employment outcomes estimated separately on the same controls
+. use "${level_datadir}/oecd_childcare_levels_261129.dta", clear
+
+. keep if childcare_sample==1
+(130 observations deleted)
+
+. generate year_centered = year - 2010
+
+. xtset country_id year, yearly
+
+Panel variable: country_id (unbalanced)
+ Time variable: year, 2001 to 2023, but with gaps
+         Delta: 1 year
+
+. local mech_controls father_weeks mother_weeks gdppc_k leave_gdp ///
+>     i.year i.country_id c.year_centered#i.country_id
+
+. quietly xtpcse employment_gap lag_socx_ecec `mech_controls', het corr(ar1)
+
+. testparm lag_socx_ecec
+
+ ( 1)  lag_socx_ecec = 0
+
+           chi2(  1) =    8.56
+         Prob > chi2 =    0.0034
+
+. estimates store level_mech_gap
+
+. quietly xtpcse female_rate lag_socx_ecec `mech_controls', het corr(ar1)
+
+. testparm lag_socx_ecec
+
+ ( 1)  lag_socx_ecec = 0
+
+           chi2(  1) =    4.11
+         Prob > chi2 =    0.0427
+
+. estimates store level_mech_mothers
+
+. quietly xtpcse male_rate lag_socx_ecec `mech_controls', het corr(ar1)
+
+. testparm lag_socx_ecec
+
+ ( 1)  lag_socx_ecec = 0
+
+           chi2(  1) =    1.19
+         Prob > chi2 =    0.2743
+
+. estimates store level_mech_fathers
+
+. etable, estimates(level_mech_gap level_mech_mothers level_mech_fathers) ///
+>     keep(lag_socx_ecec) mstat(N) showstars showstarsnote varlabel column(dvla
+> bel) ///
+>     export("${level_tabledir}/results_levels_gender_outcomes_261129.docx", re
+> place)
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+                                           Male minus female employment rate (pp) Mothers' employment rate, percent Fathers' employment rate, percent
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Prior-year public ECEC spending (% of GDP)                -7.925 **                                                                                  
+                                                         (2.709)                                                                                     
+Prior-year public ECEC spending (% of GDP)                                                      5.314 *                                              
+                                                                                              (2.622)                                                
+Prior-year public ECEC spending (% of GDP)                                                                                                     -1.877
+                                                                                                                                              (1.717)
+Number of observations                                       347                                  347                                             347
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+** p<.01, * p<.05
+(collection ETable exported to file
+ ./poster/levels_261129/results_levels_gender_outcomes_261129.docx)
+
+. 
+. * next-year spending as a placebo, built on the full series
+. import delimited "${proj_main}/data_raw/oecd_socx_ecec_gdp.csv", clear varnam
+> es(1)
+(encoding automatically selected: ISO-8859-2)
+(16 vars, 1,009 obs)
+
+. keep if unit_measure=="PT_B1GQ" & expend_source=="ES10" & programme_type=="TP
+> 521"
+(0 observations deleted)
+
+. rename ref_area iso
+
+. rename time_period year
+
+. encode iso, generate(spending_id)
+
+. xtset spending_id year, yearly
+
+Panel variable: spending_id (unbalanced)
+ Time variable: year, 1999 to 2023
+         Delta: 1 year
+
+. sort spending_id year
+
+. generate lead_spend_pp = F1.obs_value
+(89 missing values generated)
+
+. label variable lead_spend_pp "Next-year public ECEC spending (% of GDP)"
+
+. keep iso year lead_spend_pp
+
+. sort iso year
+
+. save "${level_datadir}/tmp_level_lead_spending.dta", replace
+file ./data_final/tmp_level_lead_spending.dta saved
+
+. 
+. use "${level_datadir}/oecd_childcare_levels_261129.dta", clear
+
+. merge 1:1 iso year using "${level_datadir}/tmp_level_lead_spending.dta"
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                           632
+        from master                        50  (_merge==1)
+        from using                        582  (_merge==2)
+
+    Matched                               427  (_merge==3)
+    -----------------------------------------
+
+. drop if _merge==2
+(582 observations deleted)
+
+. drop _merge
+
+. keep if childcare_sample==1
+(130 observations deleted)
+
+. generate year_centered = year - 2010
+
+. sort country_id year
+
+. xtset country_id year, yearly
+
+Panel variable: country_id (unbalanced)
+ Time variable: year, 2001 to 2023, but with gaps
+         Delta: 1 year
+
+. local lead_controls father_weeks mother_weeks gdppc_k leave_gdp ///
+>     i.year i.country_id c.year_centered#i.country_id
+
+. quietly xtpcse employment_gap lag_socx_ecec `lead_controls' if !missing(lead_
+> spend_pp), het corr(ar1)
+
+. estimates store level_placebo_base
+
+. quietly xtpcse employment_gap lag_socx_ecec lead_spend_pp `lead_controls' if 
+> !missing(lead_spend_pp), het corr(ar1)
+
+. testparm lag_socx_ecec
+
+ ( 1)  lag_socx_ecec = 0
+
+           chi2(  1) =    8.89
+         Prob > chi2 =    0.0029
+
+. testparm lead_spend_pp
+
+ ( 1)  lead_spend_pp = 0
+
+           chi2(  1) =    0.68
+         Prob > chi2 =    0.4087
+
+. estimates store level_placebo_joint
+
+. etable, estimates(level_placebo_base level_placebo_joint) ///
+>     keep(lag_socx_ecec lead_spend_pp) mstat(N) showstars showstarsnote varlab
+> el ///
+>     export("${level_tabledir}/results_levels_placebo_261129.docx", replace)
+
+------------------------------------------------------------------------
+                                           employment_gap employment_gap
+------------------------------------------------------------------------
+Prior-year public ECEC spending (% of GDP)    -7.962 **      -7.485 **  
+                                             (2.367)        (2.510)     
+Next-year public ECEC spending (% of GDP)                    -2.078     
+                                                            (2.515)     
+Number of observations                           330            330     
+------------------------------------------------------------------------
+** p<.01, * p<.05
+(collection ETable exported to file
+ ./poster/levels_261129/results_levels_placebo_261129.docx)
+
+. 
+. * drop each country in turn
+. use "${level_datadir}/oecd_childcare_levels_261129.dta", clear
+
+. keep if childcare_sample==1
+(130 observations deleted)
+
+. generate year_centered = year - 2010
+
+. sort country_id year
+
+. xtset country_id year, yearly
+
+Panel variable: country_id (unbalanced)
+ Time variable: year, 2001 to 2023, but with gaps
+         Delta: 1 year
+
+. local loo_controls father_weeks mother_weeks gdppc_k leave_gdp ///
+>     i.year i.country_id c.year_centered#i.country_id
+
+. levelsof iso, local(countries)
+`"AUT"' `"BEL"' `"CAN"' `"CHL"' `"COL"' `"CZE"' `"DEU"' `"ESP"' `"EST"' `"FRA"'
+>  `"GBR"' `"GRC"' `"HUN"' `"IRL"' `"ITA"' `"LTU"' `"LUX"' `"LVA"' `"NLD"' `"PO
+> L"' `"PRT"' `"SVN"' `"TUR"'
+
+. foreach country of local countries {
+  2.     quietly xtpcse employment_gap lag_socx_ecec `loo_controls' if iso != "
+> `country'", het corr(ar1)
+  3.     display "`country' " _b[lag_socx_ecec] " " _se[lag_socx_ecec]
+  4. }
+AUT -7.7936311 2.743832
+BEL -8.1961664 2.7308068
+CAN -7.9251141 2.708687
+CHL -7.7286197 2.7711535
+COL -7.9504947 2.7799616
+CZE -8.3841263 2.5697767
+DEU -7.2174775 2.7999601
+ESP -6.6442415 2.644381
+EST -6.4335097 3.1134873
+FRA -9.3763719 2.8128381
+GBR -9.0426555 2.8868887
+GRC -7.7890139 2.6408175
+HUN -8.5267272 2.6528717
+IRL -8.1609466 2.6854962
+ITA -7.8834443 2.7125981
+LTU -8.3903648 2.7048742
+LUX -9.0800107 2.8136634
+LVA -8.1531802 2.6993573
+NLD -6.4023249 3.2298422
+POL -7.0752115 2.8089906
+PRT -8.0969945 2.712635
+SVN -8.0047084 2.7705618
+TUR -7.868412 2.7236091
+
+. 
+. * count narrowing national gaps with a simple trend per country
+. local n_trend = 0
+
+. local n_narrow = 0
+
+. foreach country of local countries {
+  2.     quietly summarize employment_gap if iso=="`country'"
+  3.     if r(N) >= 2 {
+  4.         local n_trend = `n_trend' + 1
+  5.         quietly regress employment_gap year if iso=="`country'"
+  6.         if _b[year] < 0 {
+  7.             local n_narrow = `n_narrow' + 1
+  8.         }
+  9.         display "`country' " _b[year] " " _se[year]
+ 10.     }
+ 11. }
+AUT -.58646624 .09304267
+BEL -.34537799 .0634635
+CHL -.90852772 .10736161
+COL .36145718 .12711358
+CZE -.64103834 .14075471
+DEU -.72424431 .07619287
+ESP -1.3938453 .18987949
+EST -.08998291 .20203394
+FRA -.60100664 .05356848
+GBR -.39726162 .03879529
+GRC -.11307558 .19758301
+HUN -.43082072 .24468324
+IRL -.50474716 .20038491
+ITA .24183999 .14300335
+LTU .4282499 .46499701
+LUX -1.562321 .15019166
+LVA -.30532074 .55670663
+NLD -.63612856 .06918194
+POL -.47867328 .17085429
+PRT -.73563712 .13644673
+SVN -.23853574 .21845284
+TUR -.70845338 .05829131
+
+. display "countries with estimable national trends: `n_trend'"
+countries with estimable national trends: 22
+
+. display "countries where the gap narrowed: `n_narrow'"
+countries where the gap narrowed: 19
+
+. 
+. * the full window, the pre-pandemic window, and the years outside 2020-2021
+. local covid_controls lag_socx_ecec father_weeks mother_weeks gdppc_k leave_gd
+> p ///
+>     i.year i.country_id c.year_centered#i.country_id
+
+. quietly xtpcse employment_gap `covid_controls' if year < 2024, het corr(ar1)
+
+. estimates store level_covid_full
+
+. quietly xtpcse employment_gap `covid_controls' if !inrange(year, 2020, 2021),
+>  het corr(ar1)
+
+. estimates store level_covid_exclude
+
+. quietly xtpcse employment_gap `covid_controls' if year <= 2019, het corr(ar1)
+
+. testparm lag_socx_ecec
+
+ ( 1)  lag_socx_ecec = 0
+
+           chi2(  1) =   11.79
+         Prob > chi2 =    0.0006
+
+. estimates store level_covid_pre
+
+. etable, estimates(level_covid_full level_covid_exclude level_covid_pre) ///
+>     keep(lag_socx_ecec) mstat(N) showstars showstarsnote varlabel ///
+>     export("${level_tabledir}/results_levels_covid_261129.docx", replace)
+
+---------------------------------------------------------------------------------------
+                                           employment_gap employment_gap employment_gap
+---------------------------------------------------------------------------------------
+Prior-year public ECEC spending (% of GDP)    -7.925 **      -8.132 **      -8.119 **  
+                                             (2.709)        (2.342)        (2.365)     
+Number of observations                           347            312            307     
+---------------------------------------------------------------------------------------
+** p<.01, * p<.05
+(collection ETable exported to file
+ ./poster/levels_261129/results_levels_covid_261129.docx)
+
+. 
+. * the EU-target subsample and the remaining OECD subsample
+. quietly xtpcse employment_gap `covid_controls' if eu_childcare==1, het corr(a
+> r1)
+
+. testparm lag_socx_ecec
+
+ ( 1)  lag_socx_ecec = 0
+
+           chi2(  1) =    7.10
+         Prob > chi2 =    0.0077
+
+. estimates store level_eu
+
+. quietly xtpcse employment_gap `covid_controls' if eu_childcare==0, het corr(a
+> r1)
+
+. testparm lag_socx_ecec
+
+ ( 1)  lag_socx_ecec = 0
+
+           chi2(  1) =    0.33
+         Prob > chi2 =    0.5649
+
+. estimates store level_other
+
+. etable, estimates(level_eu level_other) ///
+>     keep(lag_socx_ecec) mstat(N) showstars showstarsnote varlabel ///
+>     export("${level_tabledir}/results_levels_subsets_261129.docx", replace)
+
+------------------------------------------------------------------------
+                                           employment_gap employment_gap
+------------------------------------------------------------------------
+Prior-year public ECEC spending (% of GDP)    -7.650 **           -1.702
+                                             (2.871)             (2.958)
+Number of observations                           309                  38
+------------------------------------------------------------------------
+** p<.01, * p<.05
+(collection ETable exported to file
+ ./poster/levels_261129/results_levels_subsets_261129.docx)
+
+. 
+. * real ECEC spending per child from the SOCX share, PPP GDP and the 0-5 popul
+> ation
+. import delimited "${proj_main}/data_raw/wb_gdp_ppp_2021usd.csv", clear varnam
+> es(1)
+(encoding automatically selected: ISO-8859-1)
+(3 vars, 575 obs)
+
+. * the CSV stamps each value in its own year, +1 turns it into the prior-year 
+> input
+. replace year = year + 1
+(575 real changes made)
+
+. save "${level_datadir}/tmp_level_ppp.dta", replace
+file ./data_final/tmp_level_ppp.dta saved
+
+. 
+. import delimited "${proj_main}/data_raw/un_wpp_pop_0_5_2024.csv", clear varna
+> mes(1)
+(encoding automatically selected: ISO-8859-1)
+(3 vars, 575 obs)
+
+. * the CSV stamps each value in its own year, +1 turns it into the prior-year 
+> input
+. replace year = year + 1
+(575 real changes made)
+
+. save "${level_datadir}/tmp_level_pop.dta", replace
+file ./data_final/tmp_level_pop.dta saved
+
+. 
+. use "${level_datadir}/oecd_childcare_levels_261129.dta", clear
+
+. merge 1:1 iso year using "${level_datadir}/tmp_level_ppp.dta"
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                           228
+        from master                        65  (_merge==1)
+        from using                        163  (_merge==2)
+
+    Matched                               412  (_merge==3)
+    -----------------------------------------
+
+. drop if _merge==2
+(163 observations deleted)
+
+. drop _merge
+
+. merge 1:1 iso year using "${level_datadir}/tmp_level_pop.dta"
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                           228
+        from master                        65  (_merge==1)
+        from using                        163  (_merge==2)
+
+    Matched                               412  (_merge==3)
+    -----------------------------------------
+
+. drop if _merge==2
+(163 observations deleted)
+
+. drop _merge
+
+. keep if childcare_sample==1
+(130 observations deleted)
+
+. generate per_child_1000 = (lag_socx_ecec/100) * gdp_ppp_2021usd / (pop05_thou
+> sands*1000) / 1000
+
+. label variable per_child_1000 "Real public ECEC spending per child, thousands
+>  of 2021 intl dollars"
+
+. summarize per_child_1000
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+per_chi~1000 |        347    3.896364    2.291263          0   10.53157
+
+. generate year_centered = year - 2010
+
+. sort country_id year
+
+. xtset country_id year, yearly
+
+Panel variable: country_id (unbalanced)
+ Time variable: year, 2001 to 2023, but with gaps
+         Delta: 1 year
+
+. local pc_controls father_weeks mother_weeks gdppc_k leave_gdp ///
+>     i.year i.country_id c.year_centered#i.country_id
+
+. quietly xtpcse employment_gap per_child_1000 `pc_controls', het corr(ar1)
+
+. testparm per_child_1000
+
+ ( 1)  per_child_1000 = 0
+
+           chi2(  1) =    1.60
+         Prob > chi2 =    0.2057
+
+. estimates store level_perchild_main
+
+. quietly xtpcse employment_gap per_child_1000 father_weeks mother_weeks gdppc_
+> k leave_gdp ///
+>     i.year i.country_id, het corr(ar1)
+
+. testparm per_child_1000
+
+ ( 1)  per_child_1000 = 0
+
+           chi2(  1) =    0.04
+         Prob > chi2 =    0.8349
+
+. estimates store level_perchild_notrend
+
+. etable, estimates(level_perchild_main level_perchild_notrend) ///
+>     keep(per_child_1000) mstat(N) showstars showstarsnote varlabel ///
+>     export("${level_tabledir}/results_levels_perchild_261203.docx", replace)
+
+-------------------------------------------------------------------------------------------------
+                                                                    employment_gap employment_gap
+-------------------------------------------------------------------------------------------------
+Real public ECEC spending per child, thousands of 2021 intl dollars         -0.379         -0.062
+                                                                           (0.300)        (0.298)
+Number of observations                                                         347            347
+-------------------------------------------------------------------------------------------------
+** p<.01, * p<.05
+(collection ETable exported to file
+ ./poster/levels_261129/results_levels_perchild_261203.docx)
+
+. 
+end of do-file
+. }
+
+. if ${run_level_figures}==1 {
+.     capture noisily do "${level_dodir}/5_figures_levels_261129.do"
+
+. /* Project info
+>    5_figures_levels_261129.do | adjusted scatter and build-up graph in levels
+>  */
+. 
+. use "${level_datadir}/oecd_childcare_levels_261129.dta", clear
+
+. keep if childcare_sample==1
+(130 observations deleted)
+
+. generate year_centered = year - 2010
+
+. xtset country_id year, yearly
+
+Panel variable: country_id (unbalanced)
+ Time variable: year, 2001 to 2023, but with gaps
+         Delta: 1 year
+
+. 
+. * distribution of prior-year spending with a normal reference curve
+. summarize lag_socx_ecec, detail
+
+         Prior-year public ECEC spending (% of GDP)
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%            0              0
+ 5%         .141              0
+10%          .28              0       Obs                 347
+25%         .367              0       Sum of wgt.         347
+
+50%         .498                      Mean           .5378386
+                        Largest       Std. dev.      .2640635
+75%         .665          1.307
+90%         .832           1.31       Variance       .0697295
+95%        1.202          1.314       Skewness       .8548218
+99%        1.307          1.319       Kurtosis       4.224886
+
+. * cap marks at the sample mean and median of spending
+. quietly summarize lag_socx_ecec, detail
+
+. local spend_mean = r(mean)
+
+. local spend_med = r(p50)
+
+. histogram lag_socx_ecec, bin(20) ///
+>     color("23 46 49%80") lcolor(white) ///
+>     normal normopts(lcolor("173 76 20") lwidth(medthick)) ///
+>     xtitle("Prior-year public ECEC spending (% of GDP)") ytitle("Density") //
+> /
+>     xline(`spend_mean' `spend_med', lcolor("20 53 72") lpattern(dash)) ///
+>     graphregion(color(white)) xsize(8) ysize(4) scale(2.2)
+(bin=20, start=0, width=.06595)
+
+. graph export "${level_figdir}/stata_hist_spending_levels_261129.png", as(png)
+>  replace width(1800)
+file ./poster/levels_261129/stata_hist_spending_levels_261129.png saved as
+    PNG format
+
+. 
+. * plot the raw spending-gap association in levels
+. twoway (scatter employment_gap lag_socx_ecec, msize(small) mcolor("23 46 49%6
+> 5")) ///
+>     (lfit employment_gap lag_socx_ecec, lcolor("23 46 49") lwidth(medthick)),
+>  ///
+>     xtitle("Prior-year public ECEC spending (% of GDP)") ytitle("Employment g
+> ap (pp)") ///
+>     ylabel(, grid glcolor("203 218 216")) ///
+>     legend(off) graphregion(color(white)) xsize(10) ysize(4.4) scale(2.2)
+
+. graph export "${level_figdir}/stata_raw_scatter_levels_261129.png", as(png) r
+> eplace width(2400)
+file ./poster/levels_261129/stata_raw_scatter_levels_261129.png saved as PNG
+    format
+
+. 
+. * cap each continuous variable at the 1st and 99th percentile
+. quietly summarize employment_gap, detail
+
+. local low_gap = r(p1)
+
+. local high_gap = r(p99)
+
+. generate w_employment_gap = employment_gap
+
+. replace w_employment_gap = `low_gap' if employment_gap<`low_gap'
+(3 real changes made)
+
+. replace w_employment_gap = `high_gap' if employment_gap>`high_gap'
+(3 real changes made)
+
+. 
+. quietly summarize lag_socx_ecec, detail
+
+. local low_spend = r(p1)
+
+. local high_spend = r(p99)
+
+. generate w_lag_socx_ecec = lag_socx_ecec
+
+. replace w_lag_socx_ecec = `low_spend' if lag_socx_ecec<`low_spend'
+(0 real changes made)
+
+. replace w_lag_socx_ecec = `high_spend' if lag_socx_ecec>`high_spend'
+(3 real changes made)
+
+. 
+. quietly summarize father_weeks, detail
+
+. local low_father = r(p1)
+
+. local high_father = r(p99)
+
+. generate w_father_weeks = father_weeks
+
+. replace w_father_weeks = `low_father' if father_weeks<`low_father'
+(0 real changes made)
+
+. replace w_father_weeks = `high_father' if father_weeks>`high_father'
+(0 real changes made)
+
+. 
+. quietly summarize mother_weeks, detail
+
+. local low_mother = r(p1)
+
+. local high_mother = r(p99)
+
+. generate w_mother_weeks = mother_weeks
+
+. replace w_mother_weeks = `low_mother' if mother_weeks<`low_mother'
+(1 real change made)
+
+. replace w_mother_weeks = `high_mother' if mother_weeks>`high_mother'
+(3 real changes made)
+
+. 
+. quietly summarize gdppc_k, detail
+
+. local low_gdp = r(p1)
+
+. local high_gdp = r(p99)
+
+. generate w_gdppc_k = gdppc_k
+
+. replace w_gdppc_k = `low_gdp' if gdppc_k<`low_gdp'
+(3 real changes made)
+
+. replace w_gdppc_k = `high_gdp' if gdppc_k>`high_gdp'
+(3 real changes made)
+
+. 
+. quietly summarize leave_gdp, detail
+
+. local low_leave = r(p1)
+
+. local high_leave = r(p99)
+
+. generate w_leave_gdp = leave_gdp
+
+. replace w_leave_gdp = `low_leave' if leave_gdp<`low_leave'
+(3 real changes made)
+
+. replace w_leave_gdp = `high_leave' if leave_gdp>`high_leave'
+(3 real changes made)
+
+. 
+. * residualize both winsorized axes on the model terms and fit a line
+. local adjust_w w_father_weeks w_mother_weeks w_gdppc_k w_leave_gdp ///
+>     i.year i.country_id c.year_centered#i.country_id
+
+. regress w_lag_socx_ecec `adjust_w'
+note: 3.country_id#c.year_centered omitted because of collinearity.
+note: 25.country_id#c.year_centered omitted because of collinearity.
+
+      Source |       SS           df       MS      Number of obs   =       347
+-------------+----------------------------------   F(69, 277)      =     89.02
+       Model |  23.0527613        69   .33409799   Prob > F        =    0.0000
+    Residual |  1.03960344       277  .003753081   R-squared       =    0.9568
+-------------+----------------------------------   Adj R-squared   =    0.9461
+       Total |  24.0923648       346  .069631112   Root MSE        =    .06126
+
+------------------------------------------------------------------------------
+w_lag_socx~c | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+w_father_w~s |   .0039277   .0009264     4.24   0.000     .0021041    .0057513
+w_mother_w~s |  -.0001383   .0002392    -0.58   0.564    -.0006092    .0003326
+   w_gdppc_k |   -.010652   .0023426    -4.55   0.000    -.0152635   -.0060404
+ w_leave_gdp |  -.0248952   .0549487    -0.45   0.651    -.1330653    .0832748
+             |
+        year |
+       2002  |   .0036485   .0281626     0.13   0.897    -.0517913    .0590884
+       2003  |   .0283428   .0284606     1.00   0.320    -.0276837    .0843694
+       2004  |   .0411989   .0314922     1.31   0.192    -.0207955    .1031933
+       2005  |   .0624815   .0336239     1.86   0.064    -.0037094    .1286723
+       2006  |   .0639537   .0355448     1.80   0.073    -.0060185    .1339259
+       2007  |   .0696221   .0389149     1.79   0.075    -.0069844    .1462286
+       2008  |   .0654577   .0420998     1.55   0.121    -.0174184    .1483338
+       2009  |   .1005487   .0449298     2.24   0.026     .0121014     .188996
+       2010  |   .1217117   .0469713     2.59   0.010     .0292456    .2141778
+       2011  |    .139721    .050296     2.78   0.006     .0407101    .2387318
+       2012  |   .1324046   .0538568     2.46   0.015     .0263839    .2384253
+       2013  |   .1681712   .0572336     2.94   0.004     .0555032    .2808392
+       2014  |    .167292   .0617259     2.71   0.007     .0457806    .2888035
+       2015  |   .1925512   .0658902     2.92   0.004      .062842    .3222603
+       2016  |   .1989639   .0701768     2.84   0.005     .0608163    .3371115
+       2017  |   .1984553   .0742206     2.67   0.008     .0523473    .3445633
+       2018  |   .2074027   .0786123     2.64   0.009     .0526492    .3621562
+       2019  |   .2123973   .0830349     2.56   0.011     .0489377    .3758568
+       2020  |   .2287225   .0875085     2.61   0.009     .0564563    .4009887
+       2021  |    .245249   .0880816     2.78   0.006     .0718547    .4186433
+       2022  |   .1397264   .1024493     1.36   0.174    -.0619518    .3414045
+       2023  |   .0955874    .111732     0.86   0.393    -.1243644    .3155391
+             |
+  country_id |
+        BEL  |   .2502226   .0252645     9.90   0.000     .2004877    .2999575
+        CAN  |  -.1467779   .0666901    -2.20   0.029    -.2780616   -.0154942
+        CHL  |  -.2727948   .0806136    -3.38   0.001    -.4314879   -.1141017
+        COL  |  -.3242574   .0969455    -3.34   0.001    -.5151009   -.1334139
+        CZE  |  -.2140829   .0724425    -2.96   0.003    -.3566908    -.071475
+        DEU  |   .0866971   .0239597     3.62   0.000     .0395309    .1338633
+        ESP  |  -.0510236   .0481164    -1.06   0.290     -.145744    .0436967
+        EST  |  -.2234173   .0842841    -2.65   0.008    -.3893361   -.0574986
+        FRA  |   .7940158   .0291552    27.23   0.000      .736622    .8514096
+        GBR  |   .3638589   .0261175    13.93   0.000     .3124448    .4152729
+        GRC  |  -.4521521   .0592019    -7.64   0.000     -.568695   -.3356093
+        HUN  |   .0132731   .0804312     0.17   0.869    -.1450609    .1716072
+        IRL  |   .1242097    .035136     3.54   0.000     .0550422    .1933771
+        ITA  |   .0471909   .0645261     0.73   0.465    -.0798329    .1742147
+        LTU  |  -.4006242   .1244551    -3.22   0.001    -.6456221   -.1556263
+        LUX  |    .565511   .1479867     3.82   0.000     .2741896    .8568325
+        LVA  |   .1473609   .1268767     1.16   0.246     -.102404    .3971258
+        NLD  |   .2684462   .0272119     9.87   0.000     .2148778    .3220145
+        POL  |  -.2539083   .0823622    -3.08   0.002    -.4160436   -.0917731
+        PRT  |  -.2621646   .0640631    -4.09   0.000     -.388277   -.1360522
+        SVN  |  -.2838582   .1160038    -2.45   0.015    -.5122193   -.0554972
+        TUR  |  -.5701417   .0877638    -6.50   0.000    -.7429105   -.3973729
+             |
+  country_id#|
+          c. |
+year_cente~d |
+        AUT  |   .0133758   .0049298     2.71   0.007     .0036712    .0230805
+        BEL  |   .0053162   .0047651     1.12   0.266    -.0040642    .0146967
+        CAN  |          0  (omitted)
+        CHL  |   .0136051    .006349     2.14   0.033     .0011067    .0261034
+        COL  |  -.0032111   .0069928    -0.46   0.646     -.016977    .0105547
+        CZE  |   .0020023   .0048972     0.41   0.683    -.0076381    .0116427
+        DEU  |   .0140232   .0047883     2.93   0.004      .004597    .0234493
+        ESP  |  -.0065889   .0048279    -1.36   0.173    -.0160928    .0029151
+        EST  |   .0364614   .0052359     6.96   0.000     .0261542    .0467686
+        FRA  |  -.0098282   .0049676    -1.98   0.049    -.0196073   -.0000491
+        GBR  |  -.0169557   .0049957    -3.39   0.001    -.0267901   -.0071213
+        GRC  |   .0101407   .0051388     1.97   0.049     .0000247    .0202567
+        HUN  |  -.0066648   .0047653    -1.40   0.163    -.0160456    .0027159
+        IRL  |   .0071861   .0067524     1.06   0.288    -.0061064    .0204785
+        ITA  |  -.0053001   .0093353    -0.57   0.571    -.0236773    .0130771
+        LTU  |   .0597522   .0125803     4.75   0.000      .034987    .0845173
+        LUX  |  -.0030805   .0061047    -0.50   0.614     -.015098     .008937
+        LVA  |  -.0018593   .0126046    -0.15   0.883    -.0266723    .0229537
+        NLD  |   .0049877   .0048835     1.02   0.308    -.0046259    .0146012
+        POL  |   .0131176   .0055838     2.35   0.020     .0021256    .0241096
+        PRT  |  -.0149655   .0064796    -2.31   0.022     -.027721   -.0022099
+        SVN  |   .0265586   .0125832     2.11   0.036     .0017877    .0513294
+        TUR  |          0  (omitted)
+             |
+       _cons |   .6795526   .1040839     6.53   0.000     .4746567    .8844485
+------------------------------------------------------------------------------
+
+. predict spend_hat, xb
+
+. generate adjusted_spending = w_lag_socx_ecec - spend_hat
+
+. regress w_employment_gap `adjust_w'
+note: 3.country_id#c.year_centered omitted because of collinearity.
+note: 25.country_id#c.year_centered omitted because of collinearity.
+
+      Source |       SS           df       MS      Number of obs   =       347
+-------------+----------------------------------   F(69, 277)      =    114.79
+       Model |   75291.427        69   1091.1801   Prob > F        =    0.0000
+    Residual |  2633.19798       277  9.50612991   R-squared       =    0.9662
+-------------+----------------------------------   Adj R-squared   =    0.9578
+       Total |   77924.625       346  225.215679   Root MSE        =    3.0832
+
+------------------------------------------------------------------------------
+w_employme~p | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+w_father_w~s |    .026938   .0466219     0.58   0.564    -.0648402    .1187162
+w_mother_w~s |   .0307128   .0120382     2.55   0.011     .0070148    .0544109
+   w_gdppc_k |   .3120766   .1178982     2.65   0.009     .0799863    .5441668
+ w_leave_gdp |  -1.568184   2.765447    -0.57   0.571    -7.012146    3.875778
+             |
+        year |
+       2002  |  -.3038116    1.41736    -0.21   0.830    -3.093977    2.486354
+       2003  |  -1.738297    1.43236    -1.21   0.226    -4.557991    1.081397
+       2004  |  -1.260552   1.584932    -0.80   0.427    -4.380594     1.85949
+       2005  |  -1.614313   1.692218    -0.95   0.341    -4.945553    1.716927
+       2006  |   -2.54124   1.788891    -1.42   0.157    -6.062789    .9803077
+       2007  |  -2.515666     1.9585    -1.28   0.200    -6.371101    1.339769
+       2008  |  -3.542546   2.118788    -1.67   0.096    -7.713519    .6284262
+       2009  |  -5.898427    2.26122    -2.61   0.010    -10.34979   -1.447069
+       2010  |  -6.772965   2.363963    -2.87   0.004    -11.42658   -2.119351
+       2011  |  -6.979523   2.531284    -2.76   0.006    -11.96252   -1.996525
+       2012  |  -8.582365   2.710496    -3.17   0.002    -13.91815   -3.246578
+       2013  |  -8.704454    2.88044    -3.02   0.003    -14.37479    -3.03412
+       2014  |  -9.303228   3.106528    -2.99   0.003    -15.41863   -3.187825
+       2015  |  -9.207702   3.316109    -2.78   0.006    -15.73568   -2.679726
+       2016  |   -9.47787   3.531843    -2.68   0.008    -16.43053   -2.525206
+       2017  |  -9.354397   3.735357    -2.50   0.013    -16.70769   -2.001103
+       2018  |  -10.15048   3.956385    -2.57   0.011    -17.93888    -2.36208
+       2019  |  -10.62352   4.178962    -2.54   0.012    -18.85007   -2.396958
+       2020  |  -10.39588    4.40411    -2.36   0.019    -19.06566   -1.726106
+       2021  |  -13.64558   4.432951    -3.08   0.002    -22.37214   -4.919032
+       2022  |  -11.96086   5.156048    -2.32   0.021    -22.11087    -1.81084
+       2023  |   -14.3602   5.623227    -2.55   0.011    -25.42989   -3.290511
+             |
+  country_id |
+        BEL  |   -2.80369   1.271509    -2.21   0.028    -5.306738   -.3006416
+        CAN  |    .363287   3.356363     0.11   0.914    -6.243933    6.970507
+        CHL  |    34.8298   4.057105     8.58   0.000     26.84312    42.81648
+        COL  |   33.10676   4.879053     6.79   0.000     23.50203     42.7115
+        CZE  |    45.5872   3.645874    12.50   0.000     38.41006    52.76434
+        DEU  |    10.3198   1.205838     8.56   0.000     7.946032    12.69357
+        ESP  |   13.53123   2.421594     5.59   0.000     8.764163    18.29829
+        EST  |    23.2986   4.241833     5.49   0.000     14.94828    31.64892
+        FRA  |   3.432934   1.467315     2.34   0.020     .5444294    6.321439
+        GBR  |   3.930533   1.314437     2.99   0.003     1.342978    6.518089
+        GRC  |   19.97595   2.979502     6.70   0.000     14.11061    25.84129
+        HUN  |   36.68265   4.047925     9.06   0.000     28.71404    44.65125
+        IRL  |  -.5044695   1.768317    -0.29   0.776    -3.985516    2.976577
+        ITA  |    15.0404   3.247456     4.63   0.000     8.647569    21.43323
+        LTU  |   -3.37158   6.263549    -0.54   0.591    -15.70178    8.958624
+        LUX  |  -14.53825   7.447845    -1.95   0.052    -29.19982     .123318
+        LVA  |   9.234235   6.385422     1.45   0.149    -3.335884    21.80435
+        NLD  |  -4.551082   1.369513    -3.32   0.001    -7.247057   -1.855106
+        POL  |   20.25735   4.145106     4.89   0.000     12.09744    28.41726
+        PRT  |   1.119292   3.224155     0.35   0.729    -5.227667    7.466252
+        SVN  |   1.173706   5.838216     0.20   0.841     -10.3192    12.66661
+        TUR  |   57.51423    4.41696    13.02   0.000     48.81916     66.2093
+             |
+  country_id#|
+          c. |
+year_cente~d |
+        AUT  |   .0912937   .2481056     0.37   0.713    -.3971183    .5797056
+        BEL  |   .1911892   .2398185     0.80   0.426    -.2809092    .6632875
+        CAN  |          0  (omitted)
+        CHL  |  -.5039228   .3195302    -1.58   0.116    -1.132939    .1250933
+        COL  |   .8368363   .3519335     2.38   0.018     .1440322     1.52964
+        CZE  |   .0011512   .2464635     0.00   0.996    -.4840283    .4863307
+        DEU  |  -.2257889   .2409862    -0.94   0.350     -.700186    .2486081
+        ESP  |  -.7786721   .2429754    -3.20   0.002    -1.256985   -.3003592
+        EST  |   .5009369   .2635112     1.90   0.058     -.017802    1.019676
+        FRA  |  -.1296237   .2500102    -0.52   0.605    -.6217851    .3625377
+        GBR  |   .0928176   .2514241     0.37   0.712    -.4021271    .5877623
+        GRC  |   .5213665   .2586234     2.02   0.045     .0122496    1.030483
+        HUN  |   .1383083   .2398255     0.58   0.565    -.3338038    .6104204
+        IRL  |  -.5666634   .3398318    -1.67   0.097    -1.235644    .1023177
+        ITA  |   .5833182   .4698255     1.24   0.215    -.3415638      1.5082
+        LTU  |   .7235889    .633139     1.14   0.254    -.5227863    1.969964
+        LUX  |  -1.102971   .3072357    -3.59   0.000    -1.707784   -.4981575
+        LVA  |    .129245   .6343617     0.20   0.839    -1.119537    1.378027
+        NLD  |  -.1606527   .2457769    -0.65   0.514    -.6444806    .3231752
+        POL  |  -.0682502   .2810188    -0.24   0.808    -.6214539    .4849536
+        PRT  |   -.304428   .3261058    -0.93   0.351    -.9463884    .3375325
+        SVN  |   .1531982   .6332841     0.24   0.809    -1.093463    1.399859
+        TUR  |          0  (omitted)
+             |
+       _cons |   13.52041   5.238313     2.58   0.010     3.208454    23.83237
+------------------------------------------------------------------------------
+
+. predict gap_hat, xb
+
+. generate adjusted_gap = w_employment_gap - gap_hat
+
+. regress adjusted_gap adjusted_spending
+
+      Source |       SS           df       MS      Number of obs   =       347
+-------------+----------------------------------   F(1, 345)       =     13.20
+       Model |  97.0618106         1  97.0618106   Prob > F        =    0.0003
+    Residual |   2536.1361       345  7.35111912   R-squared       =    0.0369
+-------------+----------------------------------   Adj R-squared   =    0.0341
+       Total |  2633.19791       346  7.61039857   Root MSE        =    2.7113
+
+------------------------------------------------------------------------------
+adjusted_gap | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+adjusted_s~g |  -9.662519    2.65915    -3.63   0.000    -14.89271   -4.432332
+       _cons |  -2.72e-08   .1455499    -0.00   1.000    -.2862769    .2862769
+------------------------------------------------------------------------------
+
+. twoway (scatter adjusted_gap adjusted_spending, msize(small) mcolor("23 46 49
+> %65")) ///
+>     (lfit adjusted_gap adjusted_spending, lcolor("23 46 49") lwidth(medthick)
+> ), ///
+>     xtitle("Adjusted childcare spending (% of GDP)") ytitle("Adjusted employm
+> ent gap (pp)") ///
+>     ylabel(, grid glcolor("203 218 216")) ///
+>     legend(off) graphregion(color(white)) xsize(10) ysize(4.4) scale(2.2)
+
+. graph export "${level_figdir}/stata_adjusted_scatter_levels_261129.png", as(p
+> ng) replace width(2400)
+file ./poster/levels_261129/stata_adjusted_scatter_levels_261129.png saved as
+    PNG format
+
+. 
+. * build-up graph with the winsorized full model as the last point
+. preserve
+
+. generate step = _n
+
+. generate coefficient = .
+(347 missing values generated)
+
+. quietly xtpcse employment_gap lag_socx_ecec ///
+>     i.year i.country_id c.year_centered#i.country_id, het corr(ar1)
+
+. replace coefficient = _b[lag_socx_ecec] if step == 1
+(1 real change made)
+
+. quietly xtpcse employment_gap lag_socx_ecec father_weeks ///
+>     i.year i.country_id c.year_centered#i.country_id, het corr(ar1)
+
+. replace coefficient = _b[lag_socx_ecec] if step == 2
+(1 real change made)
+
+. quietly xtpcse employment_gap lag_socx_ecec father_weeks mother_weeks ///
+>     i.year i.country_id c.year_centered#i.country_id, het corr(ar1)
+
+. replace coefficient = _b[lag_socx_ecec] if step == 3
+(1 real change made)
+
+. quietly xtpcse employment_gap lag_socx_ecec father_weeks mother_weeks gdppc_k
+>  ///
+>     i.year i.country_id c.year_centered#i.country_id, het corr(ar1)
+
+. replace coefficient = _b[lag_socx_ecec] if step == 4
+(1 real change made)
+
+. quietly xtpcse employment_gap lag_socx_ecec father_weeks mother_weeks gdppc_k
+>  leave_gdp ///
+>     i.year i.country_id c.year_centered#i.country_id, het corr(ar1)
+
+. replace coefficient = _b[lag_socx_ecec] if step == 5
+(1 real change made)
+
+. quietly xtpcse w_employment_gap w_lag_socx_ecec w_father_weeks w_mother_weeks
+>  w_gdppc_k ///
+>     w_leave_gdp i.year i.country_id c.year_centered#i.country_id, het corr(ar
+> 1)
+
+. replace coefficient = _b[w_lag_socx_ecec] if step == 6
+(1 real change made)
+
+. keep if !missing(coefficient)
+(341 observations deleted)
+
+. twoway bar coefficient step, barwidth(0.62) color("23 46 49") base(-7.6) ///
+>     xlabel(1 "Childcare" 2 "+ Father" 3 "+ Mother" 4 "+ GDP" 5 "+ Leave" 6 "W
+> insor.", labsize(small)) ///
+>     ylabel(-9.4(.4)-7.6, angle(horizontal) format(%4.1f)) ytitle("Coefficient
+> ") xtitle("") ///
+>     xsize(9) ysize(3.2) scale(2.4) graphregion(color(white) margin(r+10))
+
+. graph export "${level_figdir}/stata_buildup_graph_levels_261129.png", as(png)
+>  replace width(1800)
+file ./poster/levels_261129/stata_buildup_graph_levels_261129.png saved as
+    PNG format
+
+. restore
+
+. 
+. * plot the gap against each explanatory variable, one panel per variable
+. foreach var of varlist lag_socx_ecec father_weeks mother_weeks gdppc_k leave_
+> gdp {
+  2.     local xt : variable label `var'
+  3.     twoway (scatter employment_gap `var', msize(small) mcolor("23 46 49%65
+> ")) ///
+>         (lfit employment_gap `var', lcolor("23 46 49") lwidth(medthick)), ///
+>         title("(`var')", size(medium) position(11)) ///
+>         xtitle("`xt'") ytitle("Employment gap (pp)") ///
+>         ylabel(, grid glcolor("203 218 216")) legend(off) graphregion(color(w
+> hite)) ///
+>         name(g_`var', replace)
+  4. }
+
+. graph combine g_lag_socx_ecec g_father_weeks g_mother_weeks g_gdppc_k g_leave
+> _gdp, ///
+>     cols(3) graphregion(color(white)) xsize(12) ysize(7.4)
+
+. graph export "${level_figdir}/stata_relationships_levels_261211.png", as(png)
+>  replace width(2520)
+file ./poster/levels_261129/stata_relationships_levels_261211.png saved as
+    PNG format
+
+. 
+. * annual change in the gap by country, one slope per country
+. local countries "AUT BEL CHL COL CZE DEU ESP EST FRA GBR GRC HUN IRL ITA LTU 
+> LUX LVA NLD POL PRT SVN TUR"
+
+. generate slope_country = .
+(347 missing values generated)
+
+. foreach c of local countries {
+  2.     quietly regress employment_gap year if iso == "`c'"
+  3.     replace slope_country = _b[year] if iso == "`c'"
+  4. }
+(21 real changes made)
+(21 real changes made)
+(14 real changes made)
+(12 real changes made)
+(20 real changes made)
+(21 real changes made)
+(21 real changes made)
+(17 real changes made)
+(22 real changes made)
+(19 real changes made)
+(18 real changes made)
+(21 real changes made)
+(16 real changes made)
+(8 real changes made)
+(7 real changes made)
+(14 real changes made)
+(7 real changes made)
+(20 real changes made)
+(16 real changes made)
+(13 real changes made)
+(7 real changes made)
+(11 real changes made)
+
+. collapse (mean) slope_country, by(iso)
+
+. encode iso, gen(iso_id)
+
+. label variable slope_country "Slope of gap on year (pp per year)"
+
+. label variable iso_id "Country"
+
+. sort slope_country
+
+. twoway bar slope_country iso_id, barwidth(0.62) color("23 46 49") base(0) ///
+>     ytitle("Annual change in gap (pp per year)") xtitle("") ///
+>     ylabel(-2(.5)2, angle(horizontal) format(%4.1f)) ///
+>     graphregion(color(white)) xsize(10) ysize(4.4) scale(2.2)
+
+. graph export "${level_figdir}/stata_country_slopes_levels_261211.png", as(png
+> ) replace width(2400)
+(file ./poster/levels_261129/stata_country_slopes_levels_261211.png not
+    found)
+file ./poster/levels_261129/stata_country_slopes_levels_261211.png saved as
+    PNG format
+
+. 
+end of do-file
+. }
+
+. 
+. capture log close
+
+. 
+end of do-file
