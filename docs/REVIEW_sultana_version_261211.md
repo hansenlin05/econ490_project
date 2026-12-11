@@ -33,12 +33,14 @@ New citations are real and accurately used: Fitzpatrick (2012, JHR 47(3): 583-61
 
 ## Missing literature retrieval
 
-The existing `fetch_open_access.py` was extended with the three new DOIs and run. Haeck et al. (2015) was retrieved as an open CIRPÉE working-paper version; Fitzpatrick (2012) and Martínez and Perticará (2017) had no OA links. A follow-up web search located the official J-PAL working-paper PDF for Martínez and Perticará, which was downloaded. Fitzpatrick (2012) remains subscription-only and needs a manual UBC Library download; the EZproxy scripted route is blocked by Duo 2FA and was not retried. Archived in both the workspace `04_文献素材/` folder and OneDrive `literature/`:
+The existing `fetch_open_access.py` was extended with the new DOIs and run. Haeck et al. (2015) was retrieved as an open CIRPÉE working-paper version and Callaway and Sant'Anna (2021) via arXiv. Follow-up web searches located official working-paper PDFs for Martínez and Perticará (2017, J-PAL) and Asai et al. (2015, Hitotsubashi DP611). Fitzpatrick (2012) remains subscription-only and the NBER link for Goodman-Bacon (2021) returns HTML rather than a PDF; both need a manual UBC Library download. The scripted EZproxy route is blocked by Duo 2FA and was not retried. Archived in both the workspace `04_文献素材/` folder and OneDrive `literature/`:
 
 - `Haeck_Lefebvre_Merrigan_2015_Quebec_Preschool_LabEcon.pdf`
 - `Martinez_Perticara_2017_Childcare_Effects_Maternal_Employment_Chile_JDE.pdf`
+- `Asai_Kambayashi_Yamaguchi_2015_Childcare_Availability_Household_Structure_JJIE.pdf`
+- `Callaway_SantAnna_2021_DID_Multiple_Time_Periods_JoE.pdf`
 
-Both are working-paper versions; journal page citations (Haeck p.137; Martínez p.127) were verified against Crossref journal records, and the cited claims were checked against the working papers.
+All are working-paper versions; journal page citations (Haeck p.137; Martínez p.127; Asai p.172) were verified against Crossref journal records, and the cited claims were checked against the working papers.
 
 ## Deliverables
 
