@@ -16,7 +16,7 @@ Audited: Sultana's Google-Docs branch of the manuscript (cleaned preview, 27 pp,
 
 ## Advisory (6)
 
-1. Lit Review ~1909 words vs 1200-1500 limit; Conclusion ~1404 vs 500-700. Compress before merge.
+1. ~~Lit Review ~1909 words over the 1200-1500 limit; Conclusion ~1404 over 500-700. Compress before merge.~~ Resolved under the confirmed course rule: tables and figure captions do not count toward prose length, and the instructor allows small overruns. On the prose-only count (below), the literature review is 1,573 (73 over) and the conclusion 765 (65 over), with all other sections inside range. No compression needed.
 2. Table/figure numbering 9 tables / 6 figures (her branch) vs 7/3 (course version) - renumber on first-appearance order at merge.
 3. **The three user-designated versions are not all consistent**: main.tex and the 27-page `Minding_the_Gap_Manuscript.docx (1).pdf` match on every content marker (no Baker, 4/3/4 new citations, appendix, 10 placeholders, editing note, Figure 3 five-panel, figures 1-6). The 28-page `Minding_the_Gap_Manuscript.pdf` is an older export (no new citations, no appendix, 6 placeholders, no editing note, no Figure 3, figures 1-3 with duplicate numbering). The cleaned docx is another generation behind (no new citations or appendix, Baker kept). Use main.tex as the sole content baseline.
 4. JEL Codes + Keywords are journal-submission elements absent from the course template; removed from the cleaned docx, still present in main.tex - team decision needed.
@@ -64,7 +64,17 @@ Paragraph comparison (351 canonical docx paragraphs vs 595 cleaned): 108 identic
 
 ### Word counts recomputed from LaTeX source
 
-Literature Review **1,961 words** (course limit 1,200-1,500); Conclusion **791 words** (limit 500-700); Introduction 859 words. The LaTeX conclusion is already about 600 words shorter than the docx version (1,404), while the literature review is about 50 words longer.
+Rule confirmed with the instructor: tables and figure captions do not count toward prose length, and small overruns are allowed. Prose-only counts (excluding table/figure/longtable environments and footnotes):
+
+| Section | Prose words | Course range | Over | Verdict |
+|---|---|---|---|---|
+| Introduction | 575 | 500-750 | 0 | pass |
+| Literature Review | 1,573 | 1,200-1,500 | 73 | small overrun allowed |
+| Data | 707 | 500-750 | 0 | pass |
+| Empirical Results and Discussion | 1,005 | 1,000-1,250 | 0 | pass |
+| Conclusion | 765 | 500-700 | 65 | small overrun allowed |
+
+Length passes with no compression needed. The earlier broad count (1,961 / 791, including tables and captions) is superseded. The earlier note that Introduction had "no hard limit" was wrong: the checklist specifies 500-750, and the prose count of 575 is within range.
 
 ### Remaining substantive issues beyond length
 
