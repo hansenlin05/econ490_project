@@ -33,7 +33,7 @@ New citations are real and accurately used: Fitzpatrick (2012, JHR 47(3): 583-61
 
 ## Missing literature retrieval
 
-The existing `fetch_open_access.py` was extended with the new DOIs and run. Haeck et al. (2015) was retrieved as an open CIRPÉE working-paper version and Callaway and Sant'Anna (2021) via arXiv. Follow-up web searches located official working-paper PDFs for Martínez and Perticará (2017, J-PAL) and Asai et al. (2015, Hitotsubashi DP611). Fitzpatrick (2012) remains subscription-only and the NBER link for Goodman-Bacon (2021) returns HTML rather than a PDF; both need a manual UBC Library download. The scripted EZproxy route is blocked by Duo 2FA and was not retried. Archived in both the workspace `04_文献素材/` folder and OneDrive `literature/`:
+The existing `fetch_open_access.py` was extended with the new DOIs and run. Haeck et al. (2015) was retrieved as an open CIRPÉE working-paper version and Callaway and Sant'Anna (2021) via arXiv. Follow-up web searches located official working-paper PDFs for Martínez and Perticará (2017, J-PAL) and Asai et al. (2015, Hitotsubashi DP611). The scripted EZproxy route is blocked by Duo 2FA and was not retried. Update 05:52 MST: the user supplied both remaining papers as official journal versions through UBC Library - Goodman-Bacon (2021), Journal of Econometrics 225:254-277, and Fitzpatrick (2012), Journal of Human Resources 47(3):583-612 (31-page JSTOR copy). All 22 reference PDFs are now complete and archived in the workspace, OneDrive `literature/`, and GitHub `literature/` (commit `3cde626`). Archived in both the workspace `04_文献素材/` folder and OneDrive `literature/`:
 
 - `Haeck_Lefebvre_Merrigan_2015_Quebec_Preschool_LabEcon.pdf`
 - `Martinez_Perticara_2017_Childcare_Effects_Maternal_Employment_Chile_JDE.pdf`
@@ -48,7 +48,7 @@ All are working-paper versions; journal page citations (Haeck p.137; Martínez p
 - Country-slope bar chart: `stata_country_slopes_levels_261211.png` (Figure 2 code)
 - Cleaned preview docx: `paper/Minding_the_Gap_sultana_cleaned_preview_261211.docx`
 - LaTeX baseline: `main.tex` (this folder)
-- 22 reference PDFs: `literature/` (commit `70d0b06`), including the journal version of Goodman-Bacon (2021, JoE 225:254-277) supplied by the user. Only Fitzpatrick (2012, JHR) remains missing.
+- 22 reference PDFs: `literature/` (commit `3cde626`), complete set including the journal versions of Goodman-Bacon (2021, JoE) and Fitzpatrick (2012, JHR) supplied by the user.
 - Figure filename aliases added under `figures/` so all six `\includegraphics` paths in `main.tex` resolve; originals retained.
 
 ## Addendum (05:40-05:50 MST): main.tex close read
