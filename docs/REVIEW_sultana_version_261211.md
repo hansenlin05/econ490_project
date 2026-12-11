@@ -48,3 +48,45 @@ All are working-paper versions; journal page citations (Haeck p.137; Martínez p
 - Country-slope bar chart: `stata_country_slopes_levels_261211.png` (Figure 2 code)
 - Cleaned preview docx: `paper/Minding_the_Gap_sultana_cleaned_preview_261211.docx`
 - LaTeX baseline: `main.tex` (this folder)
+- 22 reference PDFs: `literature/` (commit `70d0b06`), including the journal version of Goodman-Bacon (2021, JoE 225:254-277) supplied by the user. Only Fitzpatrick (2012, JHR) remains missing.
+- Figure filename aliases added under `figures/` so all six `\includegraphics` paths in `main.tex` resolve; originals retained.
+
+## Addendum (05:40-05:50 MST): main.tex close read
+
+### Survival of our edits
+
+- "is associated with a gap about 0.8 percentage points smaller": survived semantically (three occurrences), exact wording partly rewritten. An added IQR conversion of 2.4pp equals -7.925 x 0.298 = -2.362, consistent with panel recomputation.
+- "The window ends in 2021": sentence removed, but figure caption still says 2001-2021.
+- Section 4.2 collinearity sentence: weakened to "2023 dropped for collinearity" without explaining that year indicators and country trends are jointly redundant. Recommend restoring the reason clause.
+- "predicts", Baker, Cogan, "to be completed": all absent.
+
+Paragraph comparison (351 canonical docx paragraphs vs 595 cleaned): 108 identical (30.8%), 47 changed blocks. Sentence-level (>=8 words): 30/210 canonical sentences (14.3%) survive in main.tex; 249/279 main.tex sentences (89.2%) are newly written or rewritten. This is a full rewrite, not a local edit. All headline numbers and our three substantive fixes remain.
+
+### Word counts recomputed from LaTeX source
+
+Literature Review **1,961 words** (course limit 1,200-1,500); Conclusion **791 words** (limit 500-700); Introduction 859 words. The LaTeX conclusion is already about 600 words shorter than the docx version (1,404), while the literature review is about 50 words longer.
+
+### Remaining substantive issues beyond length
+
+Must fix:
+1. **Eight yellow-box placeholders**, escaped as `[\_\_]` in LaTeX: six cells in Table 1 Panel C, two coefficients/SE pairs in Section 4.4, plus the editorial instruction `[One sentence comparing the two estimates after the levels chain is rerun.]`. The source header itself flags them as pending.
+2. **Income-split method mismatch unresolved**: text and table note say median of average GDP per capita, but 10/13 countries, 24.1/37.9pp and 0.62/0.46% reproduce only under a mean split (median split: 11/12 countries, 24.6/38.1pp, 0.61/0.47%). Either change "median" to "mean" or recompute.
+3. The old 4pp IQR claim has been corrected to 2.4pp in main.tex; do not reintroduce the 4pp wording from the docx branch.
+
+Recommended:
+4. JEL Codes and Keywords remain in main.tex (lines 58-59); removed in the cleaned docx. Team decision needed.
+5. Restore the Section 4.2 collinearity explanation.
+6. Source lines 5-6 call the five-panel figure a preview; the real export now exists under that exact name, so the note can be deleted.
+7. HLM / KLS / FVA acronyms are introduced with full names first, acceptable under AER style.
+
+### LaTeX versus Word
+
+**Recommend LaTeX as the content source of record; use Word only as a final formatting export.** Rationale: placeholders and numbers are greppable in source; Git gives line-level diffs and removes the multi-endpoint sync conflicts that produced two duplicate manuscripts, metadata rewrites and placeholder resurrection; Sultana already writes LaTeX, so switching cost is sunk. Final PDF goes to Canvas; docx is retained only as an archive. Highest benefit path: merge from main.tex only, apply all fixes there, then export.
+
+### Scope of her rewrite versus residue
+
+- Full rewrite: only 14.3% of canonical sentences survive verbatim; 89.2% of her sentences are new/rewritten; 30.8% paragraph-level identity.
+- Preserved: all headline coefficients, SEs, p-values, diagnostics, robustness checks, 2019 descriptive table, appendix country table, and our three fixes.
+- Residue in docx branch: Baker (2 places), old 4pp claim, JEL/Keywords.
+- Residue in main.tex: eight placeholders, one editorial instruction, median/mean mismatch, weakened collinearity explanation.
+- Added value: four-part literature review, comparison table, Quebec/US/Japan evidence, staggered-DiD future research, appendix country table, five-panel figure requirement, correct 2.4pp IQR conversion.
