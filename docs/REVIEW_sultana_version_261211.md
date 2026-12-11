@@ -83,6 +83,16 @@ Recommended:
 
 **Recommend LaTeX as the content source of record; use Word only as a final formatting export.** Rationale: placeholders and numbers are greppable in source; Git gives line-level diffs and removes the multi-endpoint sync conflicts that produced two duplicate manuscripts, metadata rewrites and placeholder resurrection; Sultana already writes LaTeX, so switching cost is sunk. Final PDF goes to Canvas; docx is retained only as an archive. Highest benefit path: merge from main.tex only, apply all fixes there, then export.
 
+### LaTeX-to-Word conversion copy (05:55 MST)
+
+The user supplied `Minding_the_Gap_LaTeX.docx` (md5 `d864d18b`, 133 paragraphs, 10 tables, 6 embedded images). It has been written in place to OneDrive `paper/Minding_the_Gap_LaTeX.docx` as the going-forward Word editing file.
+
+All six figures are embedded, not missing: Figures 1, 5 and 6 are byte-identical to the authoritative PNGs; Figures 2, 3 and 4 are Google Docs re-encodings (similar dimensions, different bytes). Figure 3 was visually confirmed as our five-panel relationships chart. Conversion residue: 47 literal `\surd` commands (checkbox marks), 105 literal dollar signs (math delimiters), 3 `&amp;` entities, 2 zero-width spaces, and plain-text figure captions without "Figure N:" labels. Eight placeholders remain, matching main.tex.
+
+### Why figure paths were missing, and why earlier reviews missed it
+
+Root cause: five of the six `\includegraphics` paths in main.tex use names Sultana invented (`stata_country_paths.png`, `stata_country_slopes.png`, `stata_hist_spending_levels_261129.png`, `stata_adjusted_scatter_levels_261129.png`, `stata_buildup_graph_levels_261129.png`) and assume everything sits in `figures/`. Our Stata chain exports to `poster/levels_261129/` with date-stamped names (`country_paths_261129.png`, `stata_country_slopes_levels_261211.png`, etc.). Earlier reviews checked prose, statistics, citations and course requirements, treating main.tex as a text document rather than a compilable project: no `pdflatex` run and no resolution of `\includegraphics` targets. PDF previews were produced from Word/Google Docs with images embedded, masking the broken source paths. Five alias files have been added under `figures/` in the GitHub mirror; originals retained.
+
 ### Scope of her rewrite versus residue
 
 - Full rewrite: only 14.3% of canonical sentences survive verbatim; 89.2% of her sentences are new/rewritten; 30.8% paragraph-level identity.
