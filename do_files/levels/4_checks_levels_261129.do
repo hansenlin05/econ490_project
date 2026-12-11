@@ -148,3 +148,31 @@ estimates store level_perchild_notrend
 etable, estimates(level_perchild_main level_perchild_notrend) ///
     keep(per_child_1000) mstat(N) showstars showstarsnote varlabel ///
     export("${level_tabledir}/results_levels_perchild_261203.docx", replace)
+
+* split the sample at the mean of average real GDP per capita
+preserve
+collapse (mean) gdppc_k, by(country_id)
+summarize gdppc_k
+local gdp_mean = r(mean)
+generate high_income = gdppc_k > `gdp_mean'
+keep country_id high_income
+save "${level_datadir}/tmp_income_group_261211.dta", replace
+restore
+use "${level_datadir}/oecd_childcare_levels_261129.dta", clear
+merge m:1 country_id using "${level_datadir}/tmp_income_group_261211.dta"
+drop if _merge==2
+drop _merge
+keep if childcare_sample==1
+generate year_centered = year - 2010
+xtset country_id year, yearly
+local split_controls father_weeks mother_weeks gdppc_k leave_gdp ///
+    i.year i.country_id c.year_centered#i.country_id
+quietly xtpcse employment_gap lag_socx_ecec `split_controls' if high_income==1, het corr(ar1)
+testparm lag_socx_ecec
+estimates store level_income_high
+quietly xtpcse employment_gap lag_socx_ecec `split_controls' if high_income==0, het corr(ar1)
+testparm lag_socx_ecec
+estimates store level_income_low
+etable, estimates(level_income_high level_income_low) ///
+    keep(lag_socx_ecec) mstat(N) showstars showstarsnote varlabel ///
+    export("${level_tabledir}/results_levels_income_261211.docx", replace)
