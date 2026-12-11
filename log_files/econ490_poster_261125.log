@@ -1,0 +1,921 @@
+-------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\Hansen\UBC\ECON 490 003 2026W1 Seminar in Applied Economi
+> cs - 2_Team\econ490_project\log_files/econ490_poster_261125.log
+  log type:  text
+ opened on:  10 Dec 2026, 17:14:26
+
+. 
+. /* run the two poster files in order */
+. ********************* * Run Order ***********************
+. 
+. capture noisily do "${poster_datadir}/do_files/poster/childcare_poster_figure
+> s_261125.do"
+
+. /* Project info
+>    ECON 490 team project | childcare_poster_figures_261125.do
+>    reproduce the three specification-independent figures used in the poster
+>    (the adjusted scatter and the build-up graph come from the levels chain)
+>    run after setting the working directory to the project root */
+. 
+. clear
+
+. 
+. /* Directory settings */
+. ********************* * Directory Settings ***********************
+. 
+. global datadir_final "./data_final"                 // panel built by the mai
+> n chain
+
+. global poster_figdir "./poster"          // output folder for the poster figu
+> res
+
+. 
+. /* Load the estimation sample and set the panel */
+. ********************* * Panel Setup ***********************
+. 
+. use "${datadir_final}/oecd_childcare_261109.dta", clear
+
+. quietly levelsof iso if !missing(employment_gap), local(matched_iso)
+
+. local matched_count : word count `matched_iso'
+
+. keep if childcare_sample == 1
+(130 observations deleted)
+
+. quietly levelsof iso, local(estimation_iso)
+
+. local estimation_count : word count `estimation_iso'
+
+. generate year_centered = year - 2010
+
+. sort country_id year
+
+. xtset country_id year, yearly
+
+Panel variable: country_id (unbalanced)
+ Time variable: year, 2001 to 2023, but with gaps
+         Delta: 1 year
+
+. 
+. /* Country paths: observed gaps and separate fits over a shared window */
+. ********************* * Country Paths ***********************
+. 
+. twoway (line employment_gap year if iso=="FRA" & inrange(year,2001,2021), sor
+> t lcolor("20 53 72") lwidth(medthick)) ///
+>     (lfit employment_gap year if iso=="FRA" & inrange(year,2001,2021), lcolor
+> ("20 53 72") lpattern(dash)) ///
+>     (line employment_gap year if iso=="AUT" & inrange(year,2001,2021), sort l
+> color("20 125 135") lwidth(medthick)) ///
+>     (lfit employment_gap year if iso=="AUT" & inrange(year,2001,2021), lcolor
+> ("20 125 135") lpattern(dash)) ///
+>     (line employment_gap year if iso=="BEL" & inrange(year,2001,2021), sort l
+> color("174 92 51") lwidth(medthick)) ///
+>     (lfit employment_gap year if iso=="BEL" & inrange(year,2001,2021), lcolor
+> ("174 92 51") lpattern(dash)), ///
+>     legend(order(1 "France" 3 "Austria" 5 "Belgium") rows(1) size(small) posi
+> tion(6) ring(1)) ///
+>     xtitle("Year") ytitle("Gap (pp)") xlabel(2001(2)2021, angle(45) labsize(m
+> edium)) ///
+>     ylabel(15(5)35, labsize(medium) format(%3.0f)) ///
+>     xsize(8) ysize(5) scale(2.0) graphregion(color(white))
+
+. graph export "${poster_figdir}/stata_country_paths.png", as(png) replace widt
+> h(2700)
+file ./poster/stata_country_paths.png saved as PNG format
+
+. 
+. /* Country slopes: raw annual trends, one fit per country, split across two p
+> anels */
+. ********************* * Country Slopes ***********************
+. 
+. preserve
+
+. bysort iso: generate observations = _N
+
+. keep if observations >= 2
+(1 observation deleted)
+
+. replace country = "UK" if iso=="GBR"
+(19 real changes made)
+
+. generate slope = .
+(346 missing values generated)
+
+. levelsof iso, local(slope_countries)
+`"AUT"' `"BEL"' `"CHL"' `"COL"' `"CZE"' `"DEU"' `"ESP"' `"EST"' `"FRA"' `"GBR"'
+>  `"GRC"' `"HUN"' `"IRL"' `"ITA"' `"LTU"' `"LUX"' `"LVA"' `"NLD"' `"POL"' `"PR
+> T"' `"SVN"' `"TUR"'
+
+. foreach code of local slope_countries {
+  2.     quietly regress employment_gap year if iso == "`code'"
+  3.     replace slope = _b[year] if iso == "`code'"
+  4. }
+(21 real changes made)
+(21 real changes made)
+(14 real changes made)
+(12 real changes made)
+(20 real changes made)
+(21 real changes made)
+(21 real changes made)
+(17 real changes made)
+(22 real changes made)
+(19 real changes made)
+(18 real changes made)
+(21 real changes made)
+(16 real changes made)
+(8 real changes made)
+(7 real changes made)
+(14 real changes made)
+(7 real changes made)
+(20 real changes made)
+(16 real changes made)
+(13 real changes made)
+(7 real changes made)
+(11 real changes made)
+
+. collapse (mean) slope, by(country)
+
+. sort slope
+
+. generate row = _n
+
+. generate negative = slope if slope < 0
+(3 missing values generated)
+
+. generate positive = slope if slope >= 0
+(19 missing values generated)
+
+. forvalues column = 1/2 {
+  2.     local first = 1 + 11*(`column'-1)
+  3.     local last = 11*`column'
+  4.     graph hbar (asis) negative positive if inrange(row,`first',`last'), //
+> /
+>         over(country, sort(slope) label(labsize(medium))) stack ///
+>         bar(1, color("20 125 135")) bar(2, color("174 92 51")) legend(off) //
+> /
+>         ylabel(-1.6 0, format(%3.1f) labsize(medium)) ytitle("") ///
+>         graphregion(color(white)) name(slopes`column', replace) ///
+>         xsize(5.5) ysize(5.5) scale(2.2)
+  5. }
+
+. graph combine slopes1 slopes2, cols(2) graphregion(color(white))
+
+. graph export "${poster_figdir}/stata_country_slopes.png", as(png) replace wid
+> th(2200)
+file ./poster/stata_country_slopes.png saved as PNG format
+
+. restore
+
+. 
+. /* Sample coverage: countries included versus excluded at each selection step
+>  */
+. ********************* * Sample Coverage ***********************
+. 
+. preserve
+
+. clear
+
+. input category country_count
+
+      category  country~t
+  1. 1 .
+  2. 2 .
+  3. 3 .
+  4. end
+
+. replace country_count = `estimation_count' if category == 1
+(1 real change made)
+
+. replace country_count = 38 - `matched_count' if category == 2
+(1 real change made)
+
+. replace country_count = `matched_count' - `estimation_count' if category == 3
+(1 real change made)
+
+. graph hbar (asis) country_count, over(category, relabel(1 "Included" 2 "No IL
+> OSTAT match" 3 "No leave spending") label(labsize(large))) ///
+>     bar(1, color(teal)) title("Countries", size(large)) graphregion(color(whi
+> te)) ///
+>     ylabel(0 10 20, labsize(large)) ///
+>     xsize(3.4) ysize(2.4) scale(2.0)
+
+. graph export "${poster_figdir}/stata_sample_coverage.png", as(png) replace wi
+> dth(2700)
+file ./poster/stata_sample_coverage.png saved as PNG format
+
+. restore
+
+. 
+end of do-file
+
+. capture noisily do "${poster_datadir}/do_files/poster/childcare_poster_checks
+> _261125.do"
+
+. /* Project info
+>    ECON 490 team project | childcare_poster_checks_261125.do
+>    produce the model comparison and sensitivity results shown on the poster
+>    run after setting the working directory to the project root */
+. 
+. clear
+
+. 
+. /* Directory settings */
+. ********************* * Directory Settings ***********************
+. 
+. global datadir_raw "./data_raw"                   // raw SOCX extract for the
+>  placebo test
+
+. global datadir_final "./data_final"                 // panel built by the mai
+> n chain
+
+. global poster_tabledir "./poster"        // output folder for the poster tabl
+> es
+
+. 
+. /* Load the estimation sample and set the panel */
+. ********************* * Panel Setup ***********************
+. 
+. use "${datadir_final}/oecd_childcare_261109.dta", clear
+
+. keep if childcare_sample == 1
+(130 observations deleted)
+
+. generate year_centered = year - 2010
+
+. sort country_id year
+
+. xtset country_id year, yearly
+
+Panel variable: country_id (unbalanced)
+ Time variable: year, 2001 to 2023, but with gaps
+         Delta: 1 year
+
+. 
+. /* Model comparison: pooled, two-way fixed effects, and fixed effects with
+>    country-specific linear trends. Stars and standard errors come from etable
+> . */
+. ********************* * Model Comparison ***********************
+. 
+. local variables ln_childcare_spending ln_father_leaveweeks ln_mother_leavewee
+> ks lag_lngdp ln_leave_spending
+
+. xtpcse ln_gender_gap `variables', het corr(ar1)
+
+Number of gaps in sample = 5
+note: computations for rho restarted at each gap.
+note: estimates of rho outside [-1,1] bounded to be in the range [-1,1].
+
+Prais–Winsten regression, heteroskedastic panels corrected standard errors
+
+Group variable:   country_id                    Number of obs     =        347
+Time variable:    year                          Number of groups  =         23
+Panels:           heteroskedastic (unbalanced)  Obs per group:
+Autocorrelation:  common AR(1)                                min =          1
+                                                              avg =  15.086957
+                                                              max =         22
+Estimated covariances      =        23          R-squared         =     0.8964
+Estimated autocorrelations =         1          Wald chi2(5)      =      97.45
+Estimated coefficients     =         6          Prob > chi2       =     0.0000
+
+------------------------------------------------------------------------------
+             |            Het-corrected
+ln_gender_~p | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+ln_childca~g |  -.5782402   .1358761    -4.26   0.000    -.8445523    -.311928
+ln_father_~s |  -.1381649   .0472362    -2.92   0.003    -.2307461   -.0455836
+ln_mother_~s |   .1702343   .0422636     4.03   0.000     .0873992    .2530694
+   lag_lngdp |   -.230179     .04642    -4.96   0.000    -.3211606   -.1391974
+ln_leave_s~g |  -.0774779   .0251083    -3.09   0.002    -.1266894   -.0282665
+       _cons |   5.528651   .4749877    11.64   0.000     4.597693     6.45961
+-------------+----------------------------------------------------------------
+         rho |   .8572959
+------------------------------------------------------------------------------
+
+. estimates store pooled
+
+. xtpcse ln_gender_gap `variables' i.year i.country_id, het corr(ar1)
+
+Number of gaps in sample = 5
+note: computations for rho restarted at each gap.
+
+Prais–Winsten regression, heteroskedastic panels corrected standard errors
+
+Group variable:   country_id                    Number of obs     =        347
+Time variable:    year                          Number of groups  =         23
+Panels:           heteroskedastic (unbalanced)  Obs per group:
+Autocorrelation:  common AR(1)                                min =          1
+                                                              avg =  15.086957
+                                                              max =         22
+Estimated covariances      =        23          R-squared         =     0.9539
+Estimated autocorrelations =         1          Wald chi2(49)     =    6458.24
+Estimated coefficients     =        50          Prob > chi2       =     0.0000
+
+------------------------------------------------------------------------------
+             |            Het-corrected
+ln_gender_~p | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+ln_childca~g |   .0916269   .1479545     0.62   0.536    -.1983585    .3816124
+ln_father_~s |  -.0636929   .0345413    -1.84   0.065    -.1313926    .0040068
+ln_mother_~s |   .0757931   .0401725     1.89   0.059    -.0029435    .1545297
+   lag_lngdp |   .2853249   .1356972     2.10   0.035     .0193632    .5512865
+ln_leave_s~g |  -.0531233   .0268464    -1.98   0.048    -.1057412   -.0005053
+             |
+        year |
+       2002  |  -.0314757   .0355631    -0.89   0.376     -.101178    .0382266
+       2003  |  -.0674149   .0437412    -1.54   0.123     -.153146    .0183162
+       2004  |  -.0678631   .0468091    -1.45   0.147    -.1596074    .0238811
+       2005  |  -.0721894   .0482042    -1.50   0.134     -.166668    .0222891
+       2006  |  -.1009492   .0470589    -2.15   0.032    -.1931829   -.0087154
+       2007  |  -.1100934   .0485783    -2.27   0.023    -.2053051   -.0148816
+       2008  |  -.1358148   .0497626    -2.73   0.006    -.2333477   -.0382819
+       2009  |  -.2253547   .0492157    -4.58   0.000    -.3218157   -.1288936
+       2010  |  -.2593056    .048683    -5.33   0.000    -.3547225   -.1638886
+       2011  |  -.2936395   .0498608    -5.89   0.000     -.391365    -.195914
+       2012  |  -.3582114   .0510584    -7.02   0.000    -.4582841   -.2581388
+       2013  |  -.3608076   .0530774    -6.80   0.000    -.4648374   -.2567778
+       2014  |  -.3762848   .0536171    -7.02   0.000    -.4813723   -.2711972
+       2015  |  -.3802614   .0564853    -6.73   0.000    -.4909706   -.2695522
+       2016  |  -.3997112   .0581626    -6.87   0.000    -.5137077   -.2857146
+       2017  |  -.3786568   .0584607    -6.48   0.000    -.4932375    -.264076
+       2018  |  -.4085794   .0606581    -6.74   0.000    -.5274671   -.2896918
+       2019  |  -.4246712   .0614401    -6.91   0.000    -.5450916   -.3042508
+       2020  |  -.4198151   .0638522    -6.57   0.000     -.544963   -.2946671
+       2021  |  -.5109401   .0631966    -8.08   0.000    -.6348033    -.387077
+       2022  |  -.5320225   .0705079    -7.55   0.000    -.6702155   -.3938295
+       2023  |  -.5722864   .0787308    -7.27   0.000     -.726596   -.4179769
+             |
+  country_id |
+        BEL  |    -.16944   .0670083    -2.53   0.011    -.3007738   -.0381061
+        CAN  |  -.0445016   .0621469    -0.72   0.474    -.1663073    .0773041
+        CHL  |   1.046952   .1835304     5.70   0.000     .6872394    1.406665
+        COL  |   1.379419   .2862399     4.82   0.000     .8183993    1.940439
+        CZE  |   1.233312     .15297     8.06   0.000     .9334967    1.533128
+        DEU  |   .2992533   .0517009     5.79   0.000     .1979213    .4005853
+        ESP  |   .3618416    .102676     3.52   0.000     .1606004    .5630828
+        EST  |   .8312823   .1613051     5.15   0.000     .5151301    1.147434
+        FRA  |    .033605   .0864844     0.39   0.698    -.1359013    .2031112
+        GBR  |   .0774869    .060608     1.28   0.201    -.0413026    .1962764
+        GRC  |   .5971579   .1403218     4.26   0.000     .3221323    .8721835
+        HUN  |   1.068233    .206564     5.17   0.000     .6633745    1.473091
+        IRL  |  -.0793519   .0768838    -1.03   0.302    -.2300414    .0713376
+        ITA  |   .5540591   .0771764     7.18   0.000     .4027961    .7053221
+        LTU  |  -.2005047   .2369307    -0.85   0.397    -.6648803    .2638709
+        LUX  |   .0357174   .1423418     0.25   0.802    -.2432674    .3147023
+        LVA  |   .3219079   .2031104     1.58   0.113    -.0761812     .719997
+        NLD  |  -.4104116   .0994725    -4.13   0.000     -.605374   -.2154491
+        POL  |   .6983561   .1999238     3.49   0.000     .3065126      1.0902
+        PRT  |  -.2776105   .1442934    -1.92   0.054    -.5604204    .0051994
+        SVN  |  -.1772105   .1341064    -1.32   0.186    -.4400543    .0856332
+        TUR  |   1.465012   .2345256     6.25   0.000      1.00535    1.924674
+             |
+       _cons |   .1217978   1.451366     0.08   0.933    -2.722827    2.966423
+-------------+----------------------------------------------------------------
+         rho |   .5451458
+------------------------------------------------------------------------------
+
+. estimates store two_way_fe
+
+. xtpcse ln_gender_gap `variables' i.year i.country_id c.year_centered#i.countr
+> y_id, het corr(ar1)
+
+Number of gaps in sample = 5
+note: computations for rho restarted at each gap.
+note: 3.country_id#c.year_centered omitted because of collinearity.
+note: 25.country_id#c.year_centered omitted because of collinearity.
+
+Prais–Winsten regression, heteroskedastic panels corrected standard errors
+
+Group variable:   country_id                    Number of obs     =        347
+Time variable:    year                          Number of groups  =         23
+Panels:           heteroskedastic (unbalanced)  Obs per group:
+Autocorrelation:  common AR(1)                                min =          1
+                                                              avg =  15.086957
+                                                              max =         22
+Estimated covariances      =        23          R-squared         =     0.9603
+Estimated autocorrelations =         1          Wald chi2(70)     =   22490.59
+Estimated coefficients     =        71          Prob > chi2       =     0.0000
+
+------------------------------------------------------------------------------
+             |            Het-corrected
+ln_gender_~p | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+ln_childca~g |  -.4720809   .1352972    -3.49   0.000    -.7372586   -.2069032
+ln_father_~s |   .0324471   .0280087     1.16   0.247     -.022449    .0873432
+ln_mother_~s |   .0205438    .033319     0.62   0.538    -.0447603    .0858478
+   lag_lngdp |   .3868943   .1618082     2.39   0.017     .0697561    .7040325
+ln_leave_s~g |   -.082759   .0276822    -2.99   0.003    -.1370152   -.0285029
+             |
+        year |
+       2002  |  -.0022618   .0352965    -0.06   0.949    -.0714417    .0669181
+       2003  |   -.008965   .0382509    -0.23   0.815    -.0839353    .0660053
+       2004  |   .0200961   .0386404     0.52   0.603    -.0556377      .09583
+       2005  |   .0420845   .0383913     1.10   0.273    -.0331611    .1173301
+       2006  |   .0379947   .0366204     1.04   0.299      -.03378    .1097695
+       2007  |   .0467637   .0374946     1.25   0.212    -.0267244    .1202518
+       2008  |   .0348475   .0386595     0.90   0.367    -.0409237    .1106188
+       2009  |  -.0042544   .0377921    -0.11   0.910    -.0783254    .0698167
+       2010  |   .0111809   .0378173     0.30   0.767    -.0629396    .0853014
+       2011  |   .0188436   .0385373     0.49   0.625    -.0566881    .0943753
+       2012  |  -.0246891   .0389533    -0.63   0.526    -.1010363     .051658
+       2013  |   .0179209   .0403246     0.44   0.657    -.0611138    .0969556
+       2014  |   .0334301   .0409101     0.82   0.414    -.0467522    .1136123
+       2015  |   .0665158   .0417372     1.59   0.111    -.0152876    .1483192
+       2016  |   .0652814   .0424587     1.54   0.124    -.0179362     .148499
+       2017  |   .1068062   .0430896     2.48   0.013     .0223521    .1912602
+       2018  |   .0974126    .044795     2.17   0.030      .009616    .1852091
+       2019  |   .1032289   .0459784     2.25   0.025     .0131128    .1933449
+       2020  |   .1373935   .0494158     2.78   0.005     .0405403    .2342466
+       2021  |   .0694036   .0476509     1.46   0.145    -.0239904    .1627975
+       2022  |   .0547739   .0431565     1.27   0.204    -.0298113    .1393591
+       2023  |          0  (omitted)
+             |
+  country_id |
+        BEL  |  -.1075449   .0526879    -2.04   0.041    -.2108112   -.0042786
+        CAN  |  -.0753119   .0454748    -1.66   0.098    -.1644409    .0138171
+        CHL  |   1.264695   .2101009     6.02   0.000     .8529046    1.676485
+        COL  |   1.368264   .3427967     3.99   0.000     .6963952    2.040133
+        CZE  |   1.470351   .1610461     9.13   0.000     1.154707    1.785996
+        DEU  |   .3932977   .0363936    10.81   0.000     .3219676    .4646277
+        ESP  |   .4599119   .0952984     4.83   0.000     .2731304    .6466934
+        EST  |   1.049095   .1703243     6.16   0.000     .7152655    1.382924
+        FRA  |   .3408094   .0753501     4.52   0.000     .1931259    .4884928
+        GBR  |   .2189355   .0530422     4.13   0.000     .1149748    .3228963
+        GRC  |     .60699   .1419094     4.28   0.000     .3288527    .8851273
+        HUN  |   1.480539   .2108828     7.02   0.000     1.067216    1.893861
+        IRL  |  -.0549033   .0570341    -0.96   0.336     -.166688    .0568814
+        ITA  |    .559019   .0621199     9.00   0.000     .4372662    .6807717
+        LTU  |  -.4087492   .4711784    -0.87   0.386    -1.332242    .5147434
+        LUX  |  -.1742247   .1531941    -1.14   0.255    -.4744797    .1260303
+        LVA  |   .7320832   .3372707     2.17   0.030     .0710448    1.393122
+        NLD  |   -.400951   .0867105    -4.62   0.000    -.5709005   -.2310015
+        POL  |   .9554144   .2365017     4.04   0.000     .4918796    1.418949
+        PRT  |  -.0853478   .1475118    -0.58   0.563    -.3744656    .2037701
+        SVN  |   .0417755   .2030147     0.21   0.837    -.3561259     .439677
+        TUR  |   1.456156    .287169     5.07   0.000     .8933156    2.018997
+             |
+  country_id#|
+          c. |
+year_cente~d |
+        AUT  |  -.0266753   .0056677    -4.71   0.000    -.0377837   -.0155669
+        BEL  |  -.0208679   .0047556    -4.39   0.000    -.0301887   -.0115471
+        CAN  |          0  (omitted)
+        CHL  |  -.0298261   .0059878    -4.98   0.000    -.0415619   -.0180903
+        COL  |  -.0012447   .0064692    -0.19   0.847    -.0139241    .0114346
+        CZE  |   -.017743   .0053553    -3.31   0.001    -.0282392   -.0072468
+        DEU  |  -.0261441   .0045946    -5.69   0.000    -.0351493   -.0171389
+        ESP  |  -.0479551   .0054812    -8.75   0.000     -.058698   -.0372123
+        EST  |  -.0030368   .0085546    -0.35   0.723    -.0198035    .0137299
+        FRA  |  -.0376746   .0039255    -9.60   0.000    -.0453684   -.0299807
+        GBR  |  -.0293337   .0045646    -6.43   0.000    -.0382802   -.0203872
+        GRC  |   .0089879   .0055426     1.62   0.105    -.0018754    .0198513
+        HUN  |  -.0274864   .0096881    -2.84   0.005    -.0464748   -.0084981
+        IRL  |  -.0459176   .0076988    -5.96   0.000     -.061007   -.0308282
+        ITA  |  -.0034961   .0048053    -0.73   0.467    -.0129142    .0059221
+        LTU  |   .0322882   .0511002     0.63   0.527    -.0678663    .1324427
+        LUX  |  -.0572185   .0068621    -8.34   0.000    -.0706681    -.043769
+        LVA  |  -.0332969   .0323951    -1.03   0.304    -.0967902    .0301963
+        NLD  |  -.0406459    .004535    -8.96   0.000    -.0495344   -.0317573
+        POL  |  -.0327521    .011011    -2.97   0.003    -.0543332    -.011171
+        PRT  |  -.0700611    .009936    -7.05   0.000    -.0895353   -.0505869
+        SVN  |  -.0302206   .0181098    -1.67   0.095     -.065715    .0052739
+        TUR  |   -.017902    .007781    -2.30   0.021    -.0331525   -.0026516
+             |
+       _cons |  -1.064552   1.735972    -0.61   0.540    -4.466995    2.337891
+-------------+----------------------------------------------------------------
+         rho |   .2914245
+------------------------------------------------------------------------------
+
+. estimates store main_trends
+
+. etable, estimates(pooled two_way_fe main_trends) keep(`variables') ///
+>     mstat(N) showstars showstarsnote varlabel ///
+>     export("${poster_tabledir}/childcare_regression_table.docx", replace)
+
+------------------------------------------------------------------------------------------------------
+                                                             ln_gender_gap ln_gender_gap ln_gender_gap
+------------------------------------------------------------------------------------------------------
+Log of one plus prior-year ECEC spending (% of GDP)             -0.578 **      0.092        -0.472 ** 
+                                                               (0.136)       (0.148)       (0.135)    
+Log of one plus lagged father leave (per 10 weeks)              -0.138 **     -0.064         0.032    
+                                                               (0.047)       (0.035)       (0.028)    
+Log of one plus lagged mother-side paid leave (per 10 weeks)     0.170 **      0.076         0.021    
+                                                               (0.042)       (0.040)       (0.033)    
+Lagged log real GDP per capita                                  -0.230 **      0.285 *       0.387 *  
+                                                               (0.046)       (0.136)       (0.162)    
+Log of public leave spending (% of GDP)                         -0.077 **     -0.053 *      -0.083 ** 
+                                                               (0.025)       (0.027)       (0.028)    
+Number of observations                                             347           347           347    
+------------------------------------------------------------------------------------------------------
+** p<.01, * p<.05
+(collection ETable exported to file ./poster/childcare_regression_table.docx)
+
+. 
+. /* Outcomes for mothers and fathers estimated separately on the same controls
+>  */
+. ********************* * Gender Outcomes ***********************
+. 
+. generate ln_mothers = ln(female_rate)
+
+. generate ln_fathers = ln(male_rate)
+
+. local controls ln_father_leaveweeks ln_mother_leaveweeks lag_lngdp ln_leave_s
+> pending ///
+>     i.year i.country_id c.year_centered#i.country_id
+
+. quietly xtpcse ln_gender_gap ln_childcare_spending `controls', het corr(ar1)
+
+. estimates store outcome_gap
+
+. quietly xtpcse ln_mothers ln_childcare_spending `controls', het corr(ar1)
+
+. estimates store outcome_mothers
+
+. quietly xtpcse ln_fathers ln_childcare_spending `controls', het corr(ar1)
+
+. estimates store outcome_fathers
+
+. etable, estimates(outcome_gap outcome_mothers outcome_fathers) keep(ln_childc
+> are_spending) ///
+>     mstat(N) showstars showstarsnote varlabel ///
+>     export("${poster_tabledir}/childcare_gender_outcomes.docx", replace)
+
+---------------------------------------------------------------------------------------
+                                                    ln_gender_gap ln_mothers ln_fathers
+---------------------------------------------------------------------------------------
+Log of one plus prior-year ECEC spending (% of GDP)    -0.472 **                       
+                                                      (0.135)                          
+Log of one plus prior-year ECEC spending (% of GDP)                    0.113           
+                                                                     (0.073)           
+Log of one plus prior-year ECEC spending (% of GDP)                              -0.033
+                                                                                (0.028)
+Number of observations                                    347            347        347
+---------------------------------------------------------------------------------------
+** p<.01, * p<.05
+(collection ETable exported to file ./poster/childcare_gender_outcomes.docx)
+
+. 
+. /* Placebo: next-year spending should not predict the current gap. Build the
+>    lead on the full series before restricting to the estimation sample. */
+. ********************* * Placebo Test ***********************
+. 
+. import delimited "${datadir_raw}/oecd_socx_ecec_gdp.csv", clear varnames(1)
+(encoding automatically selected: ISO-8859-2)
+(16 vars, 1,009 obs)
+
+. keep if unit_measure == "PT_B1GQ" & expend_source == "ES10" & programme_type 
+> == "TP521"
+(0 observations deleted)
+
+. rename ref_area iso
+
+. rename time_period year
+
+. encode iso, generate(spending_id)
+
+. xtset spending_id year, yearly
+
+Panel variable: spending_id (unbalanced)
+ Time variable: year, 1999 to 2023
+         Delta: 1 year
+
+. sort spending_id year
+
+. generate lead_spending = ln(1 + F1.obs_value)
+(89 missing values generated)
+
+. keep iso year lead_spending
+
+. sort iso year
+
+. save "${datadir_final}/tmp_poster_lead_spending.dta", replace
+file ./data_final/tmp_poster_lead_spending.dta saved
+
+. 
+. use "${datadir_final}/oecd_childcare_261109.dta", clear
+
+. merge 1:1 iso year using "${datadir_final}/tmp_poster_lead_spending.dta"
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                           632
+        from master                        50  (_merge==1)
+        from using                        582  (_merge==2)
+
+    Matched                               427  (_merge==3)
+    -----------------------------------------
+
+. drop if _merge == 2
+(582 observations deleted)
+
+. drop _merge
+
+. keep if childcare_sample == 1
+(130 observations deleted)
+
+. generate year_centered_post = year - 2010
+
+. sort country_id year
+
+. xtset country_id year, yearly
+
+Panel variable: country_id (unbalanced)
+ Time variable: year, 2001 to 2023, but with gaps
+         Delta: 1 year
+
+. local controls_post ln_father_leaveweeks ln_mother_leaveweeks lag_lngdp ln_le
+> ave_spending ///
+>     i.year i.country_id c.year_centered_post#i.country_id
+
+. quietly xtpcse ln_gender_gap ln_childcare_spending `controls_post' if !missin
+> g(lead_spending), het corr(ar1)
+
+. estimates store placebo_base
+
+. quietly xtpcse ln_gender_gap ln_childcare_spending lead_spending `controls_po
+> st' if !missing(lead_spending), het corr(ar1)
+
+. estimates store placebo_joint
+
+. etable, estimates(placebo_base placebo_joint) keep(ln_childcare_spending lead
+> _spending) ///
+>     mstat(N) showstars showstarsnote varlabel ///
+>     export("${poster_tabledir}/childcare_placebo.docx", replace)
+
+-------------------------------------------------------------------------------
+                                                    ln_gender_gap ln_gender_gap
+-------------------------------------------------------------------------------
+Log of one plus prior-year ECEC spending (% of GDP)    -0.463 **     -0.425 ** 
+                                                      (0.114)       (0.119)    
+lead_spending                                                        -0.154    
+                                                                    (0.119)    
+Number of observations                                    330           330    
+-------------------------------------------------------------------------------
+** p<.01, * p<.05
+(collection ETable exported to file ./poster/childcare_placebo.docx)
+
+. 
+. /* Leave-one-country-out: refit the main model dropping each country in turn 
+> */
+. ********************* * Leave One Out ***********************
+. 
+. use "${datadir_final}/oecd_childcare_261109.dta", clear
+
+. keep if childcare_sample == 1
+(130 observations deleted)
+
+. generate year_centered = year - 2010
+
+. sort country_id year
+
+. xtset country_id year, yearly
+
+Panel variable: country_id (unbalanced)
+ Time variable: year, 2001 to 2023, but with gaps
+         Delta: 1 year
+
+. local controls_loo ln_father_leaveweeks ln_mother_leaveweeks lag_lngdp ln_lea
+> ve_spending ///
+>     i.year i.country_id c.year_centered#i.country_id
+
+. levelsof iso, local(countries)
+`"AUT"' `"BEL"' `"CAN"' `"CHL"' `"COL"' `"CZE"' `"DEU"' `"ESP"' `"EST"' `"FRA"'
+>  `"GBR"' `"GRC"' `"HUN"' `"IRL"' `"ITA"' `"LTU"' `"LUX"' `"LVA"' `"NLD"' `"PO
+> L"' `"PRT"' `"SVN"' `"TUR"'
+
+. foreach country of local countries {
+  2.     quietly xtpcse ln_gender_gap ln_childcare_spending `controls_loo' if i
+> so != "`country'", het corr(ar1)
+  3.     estimates store omit_`country'
+  4. }
+
+. etable, estimates(omit_AUT omit_BEL omit_CAN omit_CHL omit_COL omit_CZE omit_
+> DEU omit_ESP omit_EST omit_FRA omit_GBR omit_GRC omit_HUN omit_IRL omit_ITA o
+> mit_LTU omit_LUX omit_LVA omit_NLD omit_POL omit_PRT omit_SVN omit_TUR) ///
+>     keep(ln_childcare_spending) mstat(N) showstars showstarsnote ///
+>     export("${poster_tabledir}/childcare_leave_one_out.docx", replace)
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+> -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                    ln_gender_gap ln_gender_gap ln_gender_gap ln_gender_gap ln_gender_gap ln_gender_gap ln_gender_gap ln_gender_gap ln_gender_gap ln_gender_gap ln_gende
+> r_gap ln_gender_gap ln_gender_gap ln_gender_gap ln_gender_gap ln_gender_gap ln_gender_gap ln_gender_gap ln_gender_gap ln_gender_gap ln_gender_gap ln_gender_gap ln_gender_gap
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+> -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Log of one plus prior-year ECEC spending (% of GDP)    -0.451 **     -0.489 **     -0.472 **     -0.459 **     -0.462 **     -0.511 **     -0.428 **     -0.442 **     -0.444 **     -0.503 **     -0.52
+> 7 **     -0.519 **     -0.448 **     -0.444 **     -0.470 **     -0.501 **     -0.550 **     -0.477 **     -0.372 *      -0.429 **     -0.493 **     -0.479 **     -0.471 ** 
+                                                      (0.137)       (0.136)       (0.135)       (0.138)       (0.139)       (0.132)       (0.140)       (0.131)       (0.162)       (0.137)       (0.140
+> )       (0.134)       (0.135)       (0.135)       (0.136)       (0.133)       (0.151)       (0.134)       (0.151)       (0.140)       (0.134)       (0.138)       (0.137)    
+Number of observations                                    326           326           346           333           335           327           326           326           330           325           32
+> 8           329           326           331           339           340           333           340           327           331           334           340           336    
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+> -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+** p<.01, * p<.05
+(collection ETable exported to file ./poster/childcare_leave_one_out.docx)
+
+. 
+. /* COVID-era sensitivity: full window, excluding 2020-21, and pre-2020 only *
+> /
+. ********************* * COVID Sensitivity ***********************
+. 
+. local controls_covid ln_childcare_spending ln_father_leaveweeks ln_mother_lea
+> veweeks lag_lngdp ln_leave_spending ///
+>     i.year i.country_id c.year_centered#i.country_id
+
+. quietly xtpcse ln_gender_gap `controls_covid' if year < 2024, het corr(ar1)
+
+. estimates store covid_full
+
+. quietly xtpcse ln_gender_gap `controls_covid' if !inrange(year, 2020, 2021), 
+> het corr(ar1)
+
+. estimates store covid_exclude
+
+. quietly xtpcse ln_gender_gap `controls_covid' if year <= 2019, het corr(ar1)
+
+. estimates store covid_pre
+
+. etable, estimates(covid_full covid_exclude covid_pre) keep(ln_childcare_spend
+> ing) ///
+>     mstat(N) showstars showstarsnote varlabel ///
+>     export("${poster_tabledir}/childcare_covid_sensitivity.docx", replace)
+
+---------------------------------------------------------------------------------------------
+                                                    ln_gender_gap ln_gender_gap ln_gender_gap
+---------------------------------------------------------------------------------------------
+Log of one plus prior-year ECEC spending (% of GDP)    -0.472 **     -0.444 **     -0.441 ** 
+                                                      (0.135)       (0.112)       (0.114)    
+Number of observations                                    347           312           307    
+---------------------------------------------------------------------------------------------
+** p<.01, * p<.05
+(collection ETable exported to file 
+ ./poster/childcare_covid_sensitivity.docx)
+
+. 
+. /* Diagnostics: heteroskedasticity, serial correlation, year and panel effect
+> s */
+. ********************* * Diagnostics ***********************
+. 
+. xtreg ln_gender_gap ln_childcare_spending ln_father_leaveweeks ln_mother_leav
+> eweeks lag_lngdp ln_leave_spending ///
+>     i.year c.year_centered#i.country_id, fe
+note: 3.country_id#c.year_centered omitted because of collinearity.
+note: 25.country_id#c.year_centered omitted because of collinearity.
+
+Fixed-effects (within) regression               Number of obs     =        347
+Group variable: country_id                      Number of groups  =         23
+
+R-squared:                                      Obs per group:
+     Within  = 0.7080                                         min =          1
+     Between = 0.0180                                         avg =       15.1
+     Overall = 0.0123                                         max =         22
+
+                                                F(48, 276)        =      13.94
+corr(u_i, Xb) = -0.6411                         Prob > F          =     0.0000
+
+------------------------------------------------------------------------------
+ln_gender_~p | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+ln_childca~g |  -.5843195   .1494456    -3.91   0.000    -.8785175   -.2901216
+ln_father_~s |   .0420833   .0367644     1.14   0.253     -.030291    .1144575
+ln_mother_~s |   .0089086   .0428054     0.21   0.835     -.075358    .0931753
+   lag_lngdp |   .3646206   .1707381     2.14   0.034     .0285062     .700735
+ln_leave_s~g |  -.0936627   .0351982    -2.66   0.008    -.1629538   -.0243716
+             |
+        year |
+       2002  |  -.0089593   .0484296    -0.18   0.853    -.1042976    .0863789
+       2003  |  -.0422752   .0505477    -0.84   0.404    -.1417831    .0572327
+       2004  |  -.0195643   .0580629    -0.34   0.736    -.1338666     .094738
+       2005  |  -.0185187   .0652616    -0.28   0.777    -.1469925    .1099551
+       2006  |  -.0347648   .0738197    -0.47   0.638    -.1800859    .1105563
+       2007  |  -.0422975   .0843656    -0.50   0.617    -.2083794    .1237843
+       2008  |   -.069142   .0946909    -0.73   0.466    -.2555501    .1172661
+       2009  |    -.12119   .1022988    -1.18   0.237    -.3225751    .0801951
+       2010  |  -.1200242   .1037553    -1.16   0.248    -.3242765    .0842281
+       2011  |  -.1255317   .1124129    -1.12   0.265    -.3468274     .095764
+       2012  |  -.1856521   .1214268    -1.53   0.127    -.4246926    .0533883
+       2013  |  -.1562647   .1296957    -1.20   0.229    -.4115832    .0990537
+       2014  |  -.1601772   .1388401    -1.15   0.250    -.4334973    .1131429
+       2015  |  -.1335756   .1498392    -0.89   0.373    -.4285485    .1613974
+       2016  |   -.150065   .1607898    -0.93   0.351    -.4665953    .1664652
+       2017  |  -.1242238   .1702999    -0.73   0.466    -.4594757     .211028
+       2018  |  -.1486575   .1815897    -0.82   0.414    -.5061343    .2088193
+       2019  |  -.1578082   .1927034    -0.82   0.414    -.5371634    .2215471
+       2020  |  -.1361888   .2040379    -0.67   0.505     -.537857    .2654794
+       2021  |   -.220712   .2018687    -1.09   0.275    -.6181099    .1766859
+       2022  |  -.2289197    .224429    -1.02   0.309    -.6707299    .2128905
+       2023  |  -.3201149   .2414954    -1.33   0.186     -.795522    .1552921
+             |
+  country_id#|
+          c. |
+year_cente~d |
+        AUT  |   -.012201   .0100933    -1.21   0.228    -.0320707    .0076686
+        BEL  |  -.0053896   .0096478    -0.56   0.577    -.0243822     .013603
+        CAN  |          0  (omitted)
+        CHL  |  -.0133523   .0115629    -1.15   0.249     -.036115    .0094104
+        COL  |   .0140455   .0124134     1.13   0.259    -.0103914    .0384824
+        CZE  |   -.002788   .0087887    -0.32   0.751    -.0200894    .0145134
+        DEU  |  -.0101434   .0093532    -1.08   0.279    -.0285561    .0082693
+        ESP  |  -.0333046   .0102783    -3.24   0.001    -.0535384   -.0130709
+        EST  |   .0166777   .0095434     1.75   0.082    -.0021094    .0354649
+        FRA  |  -.0234771    .010528    -2.23   0.027    -.0442026   -.0027517
+        GBR  |  -.0147174   .0106833    -1.38   0.169    -.0357485    .0063137
+        GRC  |   .0236065    .011498     2.05   0.041     .0009715    .0462414
+        HUN  |  -.0089702   .0087388    -1.03   0.306    -.0261734    .0082329
+        IRL  |  -.0313374   .0098383    -3.19   0.002    -.0507051   -.0119697
+        ITA  |    .011607   .0171624     0.68   0.499    -.0221788    .0453928
+        LTU  |   .0477715   .0218178     2.19   0.029      .004821     .090722
+        LUX  |  -.0429905   .0115446    -3.72   0.000    -.0657172   -.0202639
+        LVA  |  -.0173242   .0213852    -0.81   0.419     -.059423    .0247746
+        NLD  |  -.0245038    .009858    -2.49   0.014    -.0439103   -.0050973
+        POL  |  -.0118357   .0096222    -1.23   0.220    -.0307779    .0071066
+        PRT  |  -.0553428   .0124144    -4.46   0.000    -.0797818   -.0309038
+        SVN  |  -.0101652   .0214804    -0.47   0.636    -.0524514    .0321211
+        TUR  |          0  (omitted)
+             |
+       _cons |   -.157413   1.677183    -0.09   0.925    -3.459108    3.144282
+-------------+----------------------------------------------------------------
+     sigma_u |  .62292169
+     sigma_e |  .10321169
+         rho |  .97328046   (fraction of variance due to u_i)
+------------------------------------------------------------------------------
+F test that all u_i=0: F(22, 276) = 56.83                    Prob > F = 0.0000
+
+. testparm i.year
+
+ ( 1)  2002.year = 0
+ ( 2)  2003.year = 0
+ ( 3)  2004.year = 0
+ ( 4)  2005.year = 0
+ ( 5)  2006.year = 0
+ ( 6)  2007.year = 0
+ ( 7)  2008.year = 0
+ ( 8)  2009.year = 0
+ ( 9)  2010.year = 0
+ (10)  2011.year = 0
+ (11)  2012.year = 0
+ (12)  2013.year = 0
+ (13)  2014.year = 0
+ (14)  2015.year = 0
+ (15)  2016.year = 0
+ (16)  2017.year = 0
+ (17)  2018.year = 0
+ (18)  2019.year = 0
+ (19)  2020.year = 0
+ (20)  2021.year = 0
+ (21)  2022.year = 0
+ (22)  2023.year = 0
+
+       F( 22,   276) =    1.36
+            Prob > F =    0.1342
+
+. testparm c.year_centered#i.country_id
+
+ ( 1)  1b.country_id#c.year_centered = 0
+ ( 2)  2.country_id#c.year_centered = 0
+ ( 3)  4.country_id#c.year_centered = 0
+ ( 4)  5.country_id#c.year_centered = 0
+ ( 5)  7.country_id#c.year_centered = 0
+ ( 6)  8.country_id#c.year_centered = 0
+ ( 7)  9.country_id#c.year_centered = 0
+ ( 8)  10.country_id#c.year_centered = 0
+ ( 9)  11.country_id#c.year_centered = 0
+ (10)  12.country_id#c.year_centered = 0
+ (11)  13.country_id#c.year_centered = 0
+ (12)  14.country_id#c.year_centered = 0
+ (13)  15.country_id#c.year_centered = 0
+ (14)  16.country_id#c.year_centered = 0
+ (15)  17.country_id#c.year_centered = 0
+ (16)  18.country_id#c.year_centered = 0
+ (17)  19.country_id#c.year_centered = 0
+ (18)  21.country_id#c.year_centered = 0
+ (19)  22.country_id#c.year_centered = 0
+ (20)  23.country_id#c.year_centered = 0
+ (21)  24.country_id#c.year_centered = 0
+
+       F( 21,   276) =    8.09
+            Prob > F =    0.0000
+
+. capture noisily xttest3
+
+Modified Wald test for groupwise heteroskedasticity
+in fixed effect regression model
+
+H0: sigma(i)^2 = sigma^2 for all i
+
+chi2 (23)  =        4213.28
+Prob > chi2 =          0.0000
+
+
+. capture noisily xtserial ln_gender_gap ln_childcare_spending ln_father_leavew
+> eeks ln_mother_leaveweeks lag_lngdp ln_leave_spending
+
+Wooldridge test for autocorrelation in panel data
+H0: no first order autocorrelation
+    F(  1,      21) =     16.096
+           Prob > F =      0.0006
+
+. 
+end of do-file
+
+. 
+. capture log close

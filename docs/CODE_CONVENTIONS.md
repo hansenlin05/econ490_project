@@ -12,13 +12,19 @@ requires clustered standard errors, which the 16 November source set had
 wrongly excluded). The lecture note was re-checked on 17 November against the
 original PDF in the local `Admin/` folder, not only the extracted text: every
 command form in §7 was found verbatim and the note contains no `tsset`. A command is permitted when one of those sources shows or
-explains it. `StataCheatSheet_analysis_19.pdf` is **not** a source: as of
-16 November 2026 it has been removed from the whitelist, and nothing is
-permitted on the strength of that handout alone.
+explains it. `StataCheatSheet_analysis_19.pdf` was removed from the whitelist
+on 16 November 2026 and remains out for **analysis**: no data-construction,
+estimation or inference command is permitted on the strength of that handout
+alone. A scoped amendment from 10 December 2026 permits CheatSheet syntax for
+**table and figure presentation** — colours, marker and line styles, sizes,
+scale factors, legend and axis formatting, and display or export options on
+`graph` / `twoway` / `etable` calls. Commands that produce or transform an
+estimate stay under the course sources; the levels and poster do-files rely on
+the amendment for figure options only.
 
-Commands that appeared only in the CheatSheet, and are therefore no longer
-permitted, are listed in §7. All of them were removed from the do-files by
-16 November 2026; §7 records what replaced them.
+Commands that appeared only in the CheatSheet and are therefore not permitted
+as analysis commands are listed in §7. All of them were removed from the
+do-files by 16 November 2026; §7 records what replaced them.
 
 ## Current project restriction
 
@@ -145,7 +151,8 @@ against the local PDF/MD originals on 16 Nov)**
 `firstrow()` import options. The exact source status differs:
 `isid`, `tempfile`, `recast double`, `dtable`, `collect export`, `column(index)`,
 `lincom`, `margins`, `vce(robust)` and the three import options
-are demonstrated only in the CheatSheet, which is no longer a source. The
+are demonstrated only in the CheatSheet, which is out as an analysis source
+(presentation-only under the 10 December amendment). The
 `count` command, `test varname = 0` and `etable note()` have no verbatim form in
 any of the source sets. None is demonstrated in the COMET or Test/Quiz
 course text. The lecture note documents additional VCE syntax, but the current project
@@ -168,6 +175,21 @@ were removed with it on 16 November 2026: the three-step `generate` +
 `recast double` + `replace` pattern, the `dtable ..., continuous(...,
 statistic(...))` form, and `etable ..., note(...)`. The `string()` function was
 removed from the do-files the same day for lack of a first-hand source.
+
+**Poster and levels do-files (26 November – 9 December 2026).** The poster
+figure chain and the levels specification chain use a small set of commands
+beyond the paper-chain list, none of which enters an estimate — every
+coefficient in the poster tables comes from `xtpcse` + `etable` as in the
+paper chain:
+
+| Command | Where | Authority |
+|---|---|---|
+| `levelsof` | country lists for the loops and the coverage counts | COMET 03 / 04 |
+| `input` | the three-row data backboard behind the sample-coverage bar chart | COMET 03 |
+| `: word count` | counting the country lists that feed that backboard | CheatSheet, presentation layer |
+| `_b[]` / `_se[]` | writing loop coefficient summaries into the log | COMET 14 |
+| `graph combine`, `graph hbar`, `relabel`, `cols()`, `asis`, `connected` | poster figure assembly and formatting | CheatSheet, presentation layer (10 December amendment) |
+| `exp()` in `1_build_levels_261129.do` | restoring GDP per capita from its stored log | declared with the levels build, same role as the log transform in the paper chain |
 
 ## 3. Comment rules
 
@@ -196,9 +218,12 @@ One short sentence, on its own line, is almost always enough.
 The test: a grader who has never seen this project should be able to read the
 comment and learn what the code does — not what the team did last week.
 
-**`display` is not a commenting device.** It is used only where an `r()` result
-has to be written into the log. None of the current do-files needs it; sample
-sizes, section headers and "done" messages are not printed.
+**`display` is not a commenting device.** Every current use writes a result
+into the log that a submitted number relies on: the R-squared of a
+`quietly`-suppressed regression (`display e(r2)`), the per-country
+leave-one-out coefficients, and the counts behind the 19-of-22 trend
+statement. No section headers, no sample-size announcements, no "done"
+messages.
 
 ## 4. Coding level
 
@@ -276,7 +301,9 @@ This table records the remaining sources: the COMET Notebook modules, the
 StataTest / ECON490Quizzes question sets, and (since 17 November 2026) the
 lecture note `Preparing for Panel Data Analysis`. If a command is not
 demonstrated in one of those sources and is not one of the exceptions in §2,
-it is not permitted. The CheatSheet is not a source.
+it is not permitted as an analysis command. The CheatSheet is a presentation
+source only: it backs figure and table display options (10 December
+amendment), never analysis commands.
 
 **COMET Notebook modules 02–18** (`02 - Working with Do-Files` through
 `18 - Stata Workflow Guide`), the **Test / Quiz** question sets, and the

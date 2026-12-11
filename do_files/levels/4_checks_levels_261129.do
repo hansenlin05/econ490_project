@@ -113,10 +113,12 @@ etable, estimates(level_eu level_other) ///
 
 * real ECEC spending per child from the SOCX share, PPP GDP and the 0-5 population
 import delimited "${proj_main}/data_raw/wb_gdp_ppp_2021usd.csv", clear varnames(1)
+* the CSV stamps each value in its own year, +1 turns it into the prior-year input
 replace year = year + 1
 save "${level_datadir}/tmp_level_ppp.dta", replace
 
 import delimited "${proj_main}/data_raw/un_wpp_pop_0_5_2024.csv", clear varnames(1)
+* the CSV stamps each value in its own year, +1 turns it into the prior-year input
 replace year = year + 1
 save "${level_datadir}/tmp_level_pop.dta", replace
 

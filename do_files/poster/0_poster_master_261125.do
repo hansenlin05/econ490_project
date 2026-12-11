@@ -14,9 +14,16 @@ capture noisily dir
 global poster_datadir "."              // folder holding oecd_childcare_261109.dta
 global poster_figdir "${poster_datadir}/poster"      // poster figure output
 global poster_tabledir "${poster_datadir}/poster"    // poster table output
+global poster_logdir "${poster_datadir}/log_files"   // log-file path
+
+/* one log for the whole poster run, hosted here so both do files write to it */
+capture log close
+capture noisily log using "${poster_logdir}/econ490_poster_261125.log", text replace
 
 /* run the two poster files in order */
 ********************* * Run Order ***********************
 
 capture noisily do "${poster_datadir}/do_files/poster/childcare_poster_figures_261125.do"
 capture noisily do "${poster_datadir}/do_files/poster/childcare_poster_checks_261125.do"
+
+capture log close

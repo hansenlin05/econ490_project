@@ -35,6 +35,7 @@ preserve
     keep countrycode year ny_gdp_pcap_kd
     rename countrycode iso
     rename ny_gdp_pcap_kd gdppc_prior
+    * the WDI year stamps the source year, +1 makes each row carry the prior-year value
     replace year = year + 1
     save "${datadir_final}/tmp_gdp_prior_2015usd.dta", replace
 

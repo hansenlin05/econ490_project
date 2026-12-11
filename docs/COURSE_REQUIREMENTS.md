@@ -107,13 +107,18 @@ and `Final Paper Instructions`)
 Source files: `18 - Stata Workflow Guide – COMET.pdf`, the COMET notebooks,
 Stata Test do-files (Test One-Seven), quiz do-files, and the lecture note
 `Preparing for Panel Data Analysis`. `StataCheatSheet_analysis_19.pdf` was
-removed as a permitted source on 16 November 2026.
+removed as an analysis source on 16 November 2026; on 10 December 2026 the
+instructor scoped it back in for **table and figure presentation only**
+(colours, sizes, scale, legend and axis formatting, display and export
+options), so graph-level options in the do-files are compliant while every
+analysis command still traces to the course sources.
 
-- **Only demonstrated commands.** The do-files may use only syntax literally
-  shown in those sources. `reghdfe`, `csdid`, `eventdd`, `bacondecomp` and
-  similar commands from general Stata practice are out of bounds. The local
-  index is `docs/CODE_CONVENTIONS.md`, which records each permitted command and
-  flags the CheatSheet commands still present in the do-files.
+- **Only demonstrated commands.** The do-files may use only analysis syntax
+  literally shown in those sources. `reghdfe`, `csdid`, `eventdd`,
+  `bacondecomp` and similar commands from general Stata practice are out of
+  bounds. The local index is `docs/CODE_CONVENTIONS.md`, which records each
+  permitted command, the presentation-layer amendment, and the poster/levels
+  command notes.
 - **Current estimator choice.** The user requested the Test7 form
   `xtpcse ..., het corr(ar1)` for all reported regressions. The active do-files
   contain no VCE options or separate robust comparison. The requirement to
@@ -123,7 +128,10 @@ removed as a permitted source on 16 November 2026.
   §18.2.2 allows a separate do-file for tables.
 - **Comment style**: one short `* ` line per block, describing only what the
   block does. No change logs, module numbers, dates, paper-writing hints or
-  justifications of syntax. `display` is not part of the workflow.
+  justifications of syntax. `display` is not a section marker or progress
+  message; it appears only where a result must land in the log — R-squared
+  values after `quietly` suppression and the loop summaries behind the
+  leave-one-out and trend counts.
 - **The log must be reproducible from the inputs the team submits.** Hence
   frozen snapshots in `data_raw/` rather than live API calls. The course note
   `START_HERE_Research_Context.txt` also asks that the do-file rebuild logs,
