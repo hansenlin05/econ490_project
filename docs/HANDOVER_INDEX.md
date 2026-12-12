@@ -34,6 +34,7 @@ document collection.
 | `LITERATURE_SOURCES.md` | Article PDFs by filename, the EU policy sources for the subset split, plus AER / Chicago paper-format rules |
 | `ECON490_PAPER_OUTLINE_EN_261112.md` | Final-paper outline with word budgets and the authoritative numbers to use |
 | `REVIEW_full_read_261211.md` | Full-text review record for the final 26-page manuscript, with corrections, pagination checks, requirement audit and DOCX validation |
+| `REVIEW_xtpcse_note_261211.md` | Reproduction and resolution of the `xtpcse` header-note question: internal OLS initialization versus the final posted parameterization |
 
 ## 4. Retired directions and files
 
