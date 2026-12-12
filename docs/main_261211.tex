@@ -262,7 +262,7 @@ The analysis covers adults aged 25--54 living in couples with children under six
 
 \subsection{Econometric method}
 
-The estimation sample has 347 country-year observations for 23 countries between 2001 and 2023, an average of 15.1 per country. We estimate every model in this section by Prais-Winsten regression with panel-corrected standard errors, with country-specific error variances and a common AR(1) process. A modified Wald test rejects equal error variances across the 23 countries (chi-squared of 6,741 with 23 degrees of freedom, p $<$ 0.001). Wooldridge's test rejects the null of no first-order autocorrelation (F(1, 21) = 7.42, p = 0.013). The preferred specification includes country fixed effects, year fixed effects, and a separate linear trend for every country, centred on 2010. A joint test rejects the null that all 22 year effects are zero (F(22, 276) = 1.64, p = 0.038), and another rejects the null that all 21 estimated country trends are zero (F(21, 276) = 6.79, p $<$ 0.001).
+The estimation sample has 347 country-year observations for 23 countries between 2001 and 2023, an average of 15.1 per country. We estimate every model in this section by Prais-Winsten regression with panel-corrected standard errors, with country-specific error variances and a common AR(1) process. A modified Wald test rejects equal error variances across the 23 countries (chi-squared of 6,741 with 23 degrees of freedom, p $<$ 0.001). Wooldridge's test rejects the null of no first-order autocorrelation (F(1, 21) = 7.42, p = 0.013). The preferred specification includes country fixed effects, year fixed effects, and a separate linear trend for every country, centred on 2010. A joint test rejects the null that all 22 year effects are zero (F(22, 276) = 1.64, p = 0.038), and another rejects the null that all 21 estimated country trends are zero (F(21, 276) = 6.79, p $<$ 0.001). Both joint tests come from the fixed-effects diagnostic version of the model, which estimates 22 year effects and 21 country trends; the preferred PCSE specification below has 21 year indicators and 22 country trends.
 
 \subsection{Specification and equation}
 
@@ -274,7 +274,7 @@ The estimation sample has 347 country-year observations for 23 countries between
 \end{split}
 \end{equation}
 
-In equation (1), i indexes countries and t indexes years. The variables are those defined in Section 3.2: Gap is measured in percentage points, Childcare and LeaveSpend are shares of GDP, FatherWeeks and MotherWeeks are in weeks, and GDPpc is in thousands of 2015 US dollars, with every regressor except LeaveSpend measured in the prior year. Year dummies span 2002 to 2022, with 2001 as the reference year and 2023 dropped for collinearity, and the trend terms give 22 country-specific slopes centred on 2010.
+In equation (1), i indexes countries and t indexes years. The variables are those defined in Section 3.2: Gap is measured in percentage points, Childcare and LeaveSpend are shares of GDP, FatherWeeks and MotherWeeks are in weeks, and GDPpc is in thousands of 2015 US dollars, with every regressor except LeaveSpend measured in the prior year. Year dummies span 2002 to 2022, with 2001 as the reference year and 2023 dropped for collinearity (the year indicators and country-specific trends are jointly collinear, so one year indicator is redundant), and the trend terms give 22 country-specific slopes centred on 2010.
 
 \subsection{Main results}
 
